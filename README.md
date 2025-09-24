@@ -1,6 +1,7 @@
-# Practicas-PW-equipo-10
+# Prácticas PW - Equipo 10
 
-Lucía Alba Rueda (GM1) 
-David Ángel Aramyan (GM2)
-Álvaro Cabeza Arjona (GM2)
-Francisco Javier Camacho Marín (GM2)
+## Integrantes
+- **Lucía Alba Rueda** (GM1)  
+- **David Ángel Aramyan** (GM2)  
+- **Álvaro Cabeza Arjona** (GM2)  
+- **Francisco Javier Camacho Marín** (GM2)  
