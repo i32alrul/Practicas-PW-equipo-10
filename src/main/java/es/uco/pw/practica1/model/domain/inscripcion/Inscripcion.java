@@ -1,4 +1,4 @@
-package es.uco.pw.practica1.model.inscripcion;
+package es.uco.pw.practica1.model.domain.inscripcion;
 
 public class Inscripcion {
 
@@ -11,6 +11,13 @@ public class Inscripcion {
         this.tipo=TipoInscripcion.NONE;
         this.dni="";
         this.id=0;
+    }
+
+    public Inscripcion(TipoInscripcion tipo, String dni, int id)
+    {
+        this.tipo=tipo;
+        this.dni=dni;
+        this.id=id;
     }
 
     public TipoInscripcion getTipo() {

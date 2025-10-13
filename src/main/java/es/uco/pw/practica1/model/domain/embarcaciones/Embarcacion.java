@@ -1,4 +1,4 @@
-package es.uco.pw.practica1.model.embarcaciones;
+package es.uco.pw.practica1.model.domain.embarcaciones;
 
 public class Embarcacion {
 

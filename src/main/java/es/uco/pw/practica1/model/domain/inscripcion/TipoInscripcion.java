@@ -1,4 +1,4 @@
-package es.uco.pw.practica1.model.inscripcion;
+package es.uco.pw.practica1.model.domain.inscripcion;
 
 public enum TipoInscripcion {
 

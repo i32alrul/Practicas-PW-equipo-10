@@ -1,4 +1,4 @@
-package es.uco.pw.practica1.model.reserva;
+package es.uco.pw.practica1.model.domain.reserva;
 import java.time.LocalDate;
 
 
@@ -17,6 +17,15 @@ public class Reserva {
         this.proposito="";
         this.id=0;
         this.patron="";
+    }
+
+    public Reserva(LocalDate fechaReserva, int plazas, String proposito, int id, String patron)
+    {
+        this.fechaReserva=fechaReserva;
+        this.plazas=plazas;
+        this.proposito=proposito;
+        this.id=id;
+        this.patron=patron;
     }
 
     public LocalDate getFechaReserva() {

@@ -1,10 +1,10 @@
-package es.uco.pw.practica1.model.socio;
+package es.uco.pw.practica1.model.domain.socio;
 
 import java.time.LocalDate;
 
 public class Socio {
 
-    private String DNI;
+    private String dni;
     private String nombre;
     private String apellidos;
     private String direccion;
@@ -14,7 +14,7 @@ public class Socio {
 
     public Socio()
     {
-        this.DNI = "";
+        this.dni = "";
         this.nombre = "";
         this.apellidos = "";
         this.direccion = "";
@@ -23,12 +23,23 @@ public class Socio {
         this.tipo_patron_embarcacion = "";
     }
 
-    public String getDNI() {
-        return DNI;
+    public Socio(String dni, String nombre, String apellidos, String direccion, LocalDate fechaNacimiento, LocalDate fechaInscripcion, String tipo_patron_embarcacion)
+    {
+        this.dni = dni;
+        this.nombre = nombre;
+        this.apellidos = apellidos;
+        this.direccion = direccion;
+        this.fechaNacimiento = fechaNacimiento;
+        this.fechaInscripcion = fechaInscripcion;
+        this.tipo_patron_embarcacion = tipo_patron_embarcacion;
     }
 
-    public void setDNI(String DNI) {
-        this.DNI = DNI;
+    public String getdni() {
+        return dni;
+    }
+
+    public void setdni(String dni) {
+        this.dni = dni;
     }
 
     public String getNombre() {

@@ -1,4 +1,4 @@
-package es.uco.pw.practica1.model.alquiler;
+package es.uco.pw.practica1.model.domain.alquiler;
 
 public class Alquiler {
 
@@ -13,6 +13,14 @@ public class Alquiler {
         this.dniSocio="";
         this.id=0;
         this.matriculaEmbarcacion="";
+    }
+
+    public Alquiler(String titular, String dniSocio, int id, String matriculaEmbarcacion)
+    {
+        this.titular=titular;
+        this.dniSocio=dniSocio;
+        this.id=id;
+        this.matriculaEmbarcacion=matriculaEmbarcacion;
     }
 
     public String getTitular() {
