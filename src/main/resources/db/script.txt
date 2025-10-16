@@ -1,0 +1,63 @@
+drop table if exists 'inscripcion';
+create table if not exists 'inscripcion' (
+	id number(3) primary key,
+	dni varchar2(64) not null,
+	tipo varchar2(64) not null,
+	constraint ck_tipo_2 check( tipo in ('INDIVIDUAL','FAMILIAR','NONE')),
+	constraint fk_inscripcion foreing key (dni) references socio(dni) 
+);
+
+drop table if exists 'socio';
+create table if not exists 'socio' (
+	dni varchar2(64) primary key,
+	nombre varchar2(64) not null,
+	apellidos varchar2(64) not null,
+	dirección varchar2(64) not null,
+	fechaNacimiento date not null,
+	fechaInscripcion date not null,
+	tipo_patron_embarcacion varchar2(64) not null
+);
+
+drop table if exists 'alquiler';
+create table if not exists 'alquiler' (
+	id number(3) primary key,
+	titular varchar2(64) not null,
+	dniSocio varchar2(64) not null,
+	matriculaEmbarcacion varchar2(64) not null,
+
+);
+	
+drop table if exists 'embarcacion';
+create table if not exists 'embarcacion' (
+	matricula varchar2(64) primary key,
+	nombre varchar2(64) not null,
+	tipo varchar2(64) not null,
+	dimensiones number(3) not null,
+	num_plazas number(3) not null,
+	patron varchar2(64) not null,
+	constraint ck_tipo_2 check( tipo in ('VELERO', 'MOTO', 'YATE', 'NONE')),
+	constraint fk_embarcacion foreing key (patron) references patron(dni)
+);
+
+drop table if exists 'patron';
+create table if not exists 'patron' (
+	dni varchar2(64) primary key,
+	nombre varchar2(64) not null,
+	apellidos varchar2(64) not null,
+	fechanacimiento date not null,
+	expiracionTituloPatron date not null,
+
+);
+
+drop table if exists 'reserva';
+create table if not exists 'reserva' (
+	id number(3) primary key,
+	fechaReserva date not null,
+	plazas number(3) not null,
+	proposito varchar2(64) not null,
+	patron varchar2(64) not null,
+	constraint fk_reserva foreing key (patron) references patron(dni)
+
+);
+
+
