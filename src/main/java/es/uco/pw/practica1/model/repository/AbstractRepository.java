@@ -8,30 +8,29 @@ import java.util.Properties;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 
+
 public abstract class AbstractRepository {
 
     protected JdbcTemplate jdbcTemplate;
     protected Properties sqlQueries;
     protected String sqlQueriesFileName;
 
-    public void setSQLQueriesFileName(String sqlQueriesFileName) {
+    public void setSQLQueriesFileName(String sqlQueriesFileName){
         this.sqlQueriesFileName = sqlQueriesFileName;
         createProperties();
     }
 
-    private void createProperties() {
+    private void createProperties(){
         sqlQueries = new Properties();
-        try
-        {
+        try {
             BufferedReader reader;
             File f = new File(sqlQueriesFileName);
             reader = new BufferedReader(new FileReader(f));
             sqlQueries.load(reader);
-
         } catch (IOException e) {
-            System.out.println("Error creating SQL properties object for SQL queries");
+            System.err.println("Error creating properties object for SQL queries");
             e.printStackTrace();
         }
-
     }
+
 }
