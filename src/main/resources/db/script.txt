@@ -1,4 +1,4 @@
-drop table if exists 'inscripcion';
+drop table if exists `inscripcion`;
 create table if not exists 'inscripcion' (
 	'id' number(3) primary key,
 	'dni' varchar2(64) not null,
