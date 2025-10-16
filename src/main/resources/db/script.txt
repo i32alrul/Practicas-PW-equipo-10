@@ -3,8 +3,8 @@ create table if not exists `inscripcion` (
 	`id` number(3) primary key,
 	`dni` varchar2(64) not null,
 	`tipo` varchar2(64) not null,
-	constraint ck_tipo_2 check( `tipo` in ('INDIVIDUAL','FAMILIAR','NONE')),
-	constraint fk_inscripcion foreing key (dni) references socio(dni) 
+	constraint `ck_tipo_2` check( `tipo` in ('INDIVIDUAL','FAMILIAR','NONE')),
+	constraint `fk_inscripcion` foreign key (dni) references socio(dni) 
 );
 
 drop table if exists `socio`;
@@ -35,8 +35,8 @@ create table if not exists `embarcacion` (
 	`dimensiones` number(3) not null,
 	`num_plazas` number(3) not null,
 	`patron` varchar2(64) not null,
-	constraint ck_tipo_2 check( `tipo` in ('VELERO', 'MOTO', 'YATE', 'NONE')),
-	constraint fk_embarcacion foreing key (`patron`) references `patron`(`dni`)
+	constraint `ck_tipo_2` check( `tipo` in ('VELERO', 'MOTO', 'YATE', 'NONE')),
+	constraint `fk_embarcacion` foreign key (`patron`) references `patron`(`dni`)
 );
 
 drop table if exists `patron`;
@@ -56,7 +56,7 @@ create table if not exists `reserva` (
 	`plazas` number(3) not null,
 	`proposito` varchar2(64) not null,
 	`patron` varchar2(64) not null,
-	constraint fk_reserva foreing key (`patron`) references `patron`(`dni`)
+	constraint `fk_reserva` foreign key (`patron`) references `patron`(`dni`)
 
 );
 
