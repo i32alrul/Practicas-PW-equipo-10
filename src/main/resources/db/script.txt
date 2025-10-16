@@ -1,63 +1,59 @@
-drop table if exists `inscripcion`;
-create table if not exists `inscripcion` (
-	`id` number(3) primary key,
-	`dni` varchar2(64) not null,
-	`tipo` varchar2(64) not null,
-	constraint `ck_tipo_2` check( `tipo` in ('INDIVIDUAL','FAMILIAR','NONE')),
-	constraint `fk_inscripcion` foreign key (dni) references socio(dni) 
+DROP TABLE IF EXISTS `inscripcion`;
+DROP TABLE IF EXISTS `socio`;
+DROP TABLE IF EXISTS `alquiler`;
+DROP TABLE IF EXISTS `embarcacion`;
+DROP TABLE IF EXISTS `patron`;
+DROP TABLE IF EXISTS `reserva`;
+
+CREATE TABLE IF NOT EXISTS `socio` (
+    `dni` VARCHAR(64) PRIMARY KEY,
+    `nombre` VARCHAR(64) NOT NULL,
+    `apellidos` VARCHAR(64) NOT NULL,
+    `direccion` VARCHAR(64) NOT NULL,
+    `fechaNacimiento` DATE NOT NULL,
+    `fechaInscripcion` DATE NOT NULL,
+    `tipo_patron_embarcacion` VARCHAR(64) NOT NULL
 );
 
-drop table if exists `socio`;
-create table if not exists `socio` (
-	`dni` varchar2(64) primary key,
-	`nombre` varchar2(64) not null,
-	`apellidos` varchar2(64) not null,
-	`direccion` varchar2(64) not null,
-	`fechaNacimiento` date not null,
-	`fechaInscripcion` date not null,
-	`tipo_patron_embarcacion` varchar2(64) not null,
+CREATE TABLE IF NOT EXISTS `patron` (
+    `dni` VARCHAR(64) PRIMARY KEY,
+    `nombre` VARCHAR(64) NOT NULL,
+    `apellidos` VARCHAR(64) NOT NULL,
+    `fechanacimiento` DATE NOT NULL,
+    `expiracionTituloPatron` DATE NOT NULL
 );
 
-drop table if exists `alquiler`;
-create table if not exists `alquiler` (
-	`id` number(3) primary key,
-	`titular` varchar2(64) not null,
-	`dniSocio` varchar2(64) not null,
-	`matriculaEmbarcacion` varchar2(64) not null,
-
-);
-	
-drop table if exists `embarcacion`;
-create table if not exists `embarcacion` (
-	`matricula` varchar2(64) primary key,
-	`nombre` varchar2(64) not null,
-	`tipo` varchar2(64) not null,
-	`dimensiones` number(3) not null,
-	`num_plazas` number(3) not null,
-	`patron` varchar2(64) not null,
-	constraint `ck_tipo_2` check( `tipo` in ('VELERO', 'MOTO', 'YATE', 'NONE')),
-	constraint `fk_embarcacion` foreign key (`patron`) references `patron`(`dni`)
+CREATE TABLE IF NOT EXISTS `inscripcion` (
+    `id` INT(3) PRIMARY KEY,
+    `dni` VARCHAR(64) NOT NULL,
+    `tipo` VARCHAR(64) NOT NULL,
+    CONSTRAINT `ck_tipo_2` CHECK (`tipo` IN ('INDIVIDUAL', 'FAMILIAR', 'NONE')),
+    CONSTRAINT `fk_inscripcion` FOREIGN KEY (`dni`) REFERENCES `socio`(`dni`)
 );
 
-drop table if exists `patron`;
-create table if not exists `patron` (
-	`dni` varchar2(64) primary key,
-	`nombre` varchar2(64) not null,
-	`apellidos` varchar2(64) not null,
-	`fechanacimiento` date not null,
-	`expiracionTituloPatron` date not null,
-
+CREATE TABLE IF NOT EXISTS `embarcacion` (
+    `matricula` VARCHAR(64) PRIMARY KEY,
+    `nombre` VARCHAR(64) NOT NULL,
+    `tipo` VARCHAR(64) NOT NULL,
+    `dimensiones` INT(3) NOT NULL,
+    `num_plazas` INT(3) NOT NULL,
+    `patron` VARCHAR(64) NOT NULL,
+    CONSTRAINT `ck_tipo_embarcacion` CHECK (`tipo` IN ('VELERO', 'MOTO', 'YATE', 'NONE')),
+    CONSTRAINT `fk_embarcacion` FOREIGN KEY (`patron`) REFERENCES `patron`(`dni`)
 );
 
-drop table if exists `reserva`;
-create table if not exists `reserva` (
-	`id` number(3) primary key,
-	`fechaReserva` date not null,
-	`plazas` number(3) not null,
-	`proposito` varchar2(64) not null,
-	`patron` varchar2(64) not null,
-	constraint `fk_reserva` foreign key (`patron`) references `patron`(`dni`)
-
+CREATE TABLE IF NOT EXISTS `alquiler` (
+    `id` INT(3) PRIMARY KEY,
+    `titular` VARCHAR(64) NOT NULL,
+    `dniSocio` VARCHAR(64) NOT NULL,
+    `matriculaEmbarcacion` VARCHAR(64) NOT NULL
 );
 
-
+CREATE TABLE IF NOT EXISTS `reserva` (
+    `id` INT(3) PRIMARY KEY,
+    `fechaReserva` DATE NOT NULL,
+    `plazas` INT(3) NOT NULL,
+    `proposito` VARCHAR(64) NOT NULL,
+    `patron` VARCHAR(64) NOT NULL,
+    CONSTRAINT `fk_reserva` FOREIGN KEY (`patron`) REFERENCES `patron`(`dni`)
+);
