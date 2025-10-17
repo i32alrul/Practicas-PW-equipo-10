@@ -2,21 +2,22 @@ package es.uco.pw.practica1.model.repository;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
+import org.springframework.stereotype.Repository;
 
 import es.uco.pw.practica1.model.domain.patron.Patron;
-
-import org.springframework.stereotype.Repository;
 
 @Repository
 public class PatronRepository extends AbstractRepository {
 
     public PatronRepository(JdbcTemplate jdbcTemplate){
         this.jdbcTemplate = jdbcTemplate;
+        setSQLQueriesFileName("db/sql.properties");
     }
 
     public List<Patron> obtenerPatrones(){
@@ -24,42 +25,43 @@ public class PatronRepository extends AbstractRepository {
             String query = sqlQueries.getProperty("listar-patrones");
             if(query != null){
                 List<Patron> result = jdbcTemplate.query(query, new RowMapper<Patron>(){
-                public Patron mapRow(ResultSet rs, int rowNumber) throws SQLException{
-                    return new Patron(
-                        rs.getString("nombre"),
-                        rs.getString("apellidos"), 
-                        rs.getString("dni"),
-                        rs.getDate("fechanacimiento").toLocalDate(),           // ❌ ERROR: Tipo java.sql.Date
-                        rs.getDate("expiracion_titulo_patron").toLocalDate()); // ❌ ERROR: Tipo java.sql.Date
-                    };
+                    @Override
+                    public Patron mapRow(ResultSet rs, int rowNumber) throws SQLException{
+                        return new Patron(
+                            rs.getString("nombre"),
+                            rs.getString("apellidos"), 
+                            rs.getString("dni"),
+                            rs.getDate("fechanacimiento") != null ? rs.getDate("fechanacimiento").toLocalDate() : LocalDate.now(),
+                            rs.getDate("expiracion_titulo_patron") != null ? rs.getDate("expiracion_titulo_patron").toLocalDate() : LocalDate.now());
+                    }
                 });
                 return result;
             }
             else
                 return null;
         }catch(DataAccessException exception){
-            System.err.println("Unable to find students");
-            exception.printStackTrace();
-            return null;
+            System.err.println("Unable to find patrones: " + exception.getMessage());
+            throw new RuntimeException("Error accessing patron data", exception);
         }
     }
 
     public boolean addPatron(Patron patron){
         try{
-            String query = sqlQueries.getProperty("insertar-patron");
+            String query = sqlQueries.getProperty("insert-patron");
             if(query != null){
                 int result = jdbcTemplate.update(query, 
-                patron.getNombre());
-                if (result>0)
-                    return true;
-                else
-                    return false;
+                    patron.getNombre(),
+                    patron.getApellidos(),
+                    patron.getDni(),
+                    patron.getFechanacimiento(),
+                    patron.getExpiracionTituloPatron());
+                return result > 0;
             }
             else
                 return false;
-            } catch(DataAccessException exception){
-                System.err.println("Unable to insert student in the database");
-            return false;
+        } catch(DataAccessException exception){
+            System.err.println("Unable to insert patron in the database: " + exception.getMessage());
+            throw new RuntimeException("Error inserting patron", exception);
         }
     }
 
