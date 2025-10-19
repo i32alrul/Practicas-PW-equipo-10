@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Lista de Socios</title>
+</head>
+<body>
+<h1>Lista de Socios</h1>
+
+<p th:if="${#lists.isEmpty(socios)}">No hay socios registrados.</p>
+
+<table border="1" th:if="${!#lists.isEmpty(socios)}">
+    <thead>
+        <tr>
+            <th>DNI</th>
+            <th>Nombre</th>
+            <th>Apellidos</th>
+            <th>Dirección</th>
+            <th>Fecha Nacimiento</th>
+            <th>Fecha Inscripción</th>
+            <th>Tipo Patrón Embarcación</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr th:each="socio : ${socios}">
+            <td th:text="${socio.dni}"></td>
+            <td th:text="${socio.nombre}"></td>
+            <td th:text="${socio.apellidos}"></td>
+            <td th:text="${socio.direccion}"></td>
+            <td th:text="${socio.fechaNacimiento}"></td>
+            <td th:text="${socio.fechaInscripcion}"></td>
+            <td th:text="${socio.tipo_patron_embarcacion}"></td>
+        </tr>
+    </tbody>
+</table>
+</body>
+</html>

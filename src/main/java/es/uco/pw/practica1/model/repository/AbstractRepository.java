@@ -5,6 +5,7 @@ import java.io.InputStream;
 import java.util.Properties;
 import org.springframework.jdbc.core.JdbcTemplate;
 
+
 public abstract class AbstractRepository {
 
     protected JdbcTemplate jdbcTemplate;

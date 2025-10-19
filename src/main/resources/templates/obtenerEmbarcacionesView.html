@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Lista de Embarcaciones</title>
+</head>
+<body>
+<h1>Lista de Embarcaciones</h1>
+
+<p th:if="${#lists.isEmpty(embarcaciones)}">No hay embarcaciones registradas.</p>
+
+<table border="1" th:if="${!#lists.isEmpty(embarcaciones)}">
+    <thead>
+        <tr>
+            <th>Nombre</th>
+            <th>Tipo</th>
+            <th>Matrícula</th>
+            <th>Número de plazas</th>
+            <th>Dimensiones</th>
+            <th>Patrón</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr th:each="embarcacion : ${embarcaciones}">
+            <td th:text="${embarcacion.nombre}"></td>
+            <td th:text="${embarcacion.tipo}"></td>
+            <td th:text="${embarcacion.matricula}"></td>
+            <td th:text="${embarcacion.num_plazas}"></td>
+            <td th:text="${embarcacion.dimensiones}"></td>
+            <td th:text="${embarcacion.patron}"></td>
+        </tr>
+    </tbody>
+</table>
+</body>
+</html>
