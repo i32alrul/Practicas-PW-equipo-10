@@ -1,13 +1,9 @@
 package es.uco.pw.practica1.model.repository;
 
-import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileReader;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.Properties;
-
 import org.springframework.jdbc.core.JdbcTemplate;
-
 
 public abstract class AbstractRepository {
 
@@ -15,22 +11,23 @@ public abstract class AbstractRepository {
     protected Properties sqlQueries;
     protected String sqlQueriesFileName;
 
-    public void setSQLQueriesFileName(String sqlQueriesFileName){
+    public void setSQLQueriesFileName(String sqlQueriesFileName) {
         this.sqlQueriesFileName = sqlQueriesFileName;
         createProperties();
     }
 
-    private void createProperties(){
+    private void createProperties() {
         sqlQueries = new Properties();
-        try {
-            BufferedReader reader;
-            File f = new File(sqlQueriesFileName);
-            reader = new BufferedReader(new FileReader(f));
-            sqlQueries.load(reader);
+        try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream(sqlQueriesFileName)) {
+            if (inputStream != null) {
+                sqlQueries.load(inputStream);
+                System.out.println(" SQL properties loaded successfully: " + sqlQueriesFileName);
+            } else {
+                System.err.println(" Could not find " + sqlQueriesFileName + " in resources folder");
+            }
         } catch (IOException e) {
-            System.err.println("Error creating properties object for SQL queries");
+            System.err.println("Error loading SQL queries from " + sqlQueriesFileName);
             e.printStackTrace();
         }
     }
-
 }

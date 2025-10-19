@@ -1,0 +1,73 @@
+package es.uco.pw.practica1.model.repository;
+
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.List;
+
+import org.springframework.dao.DataAccessException;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.stereotype.Repository;
+
+import es.uco.pw.practica1.model.domain.embarcaciones.Embarcacion;
+import es.uco.pw.practica1.model.domain.embarcaciones.TipoBarco;
+
+@Repository
+public class EmbarcacionRepository extends AbstractRepository {
+
+    public EmbarcacionRepository(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
+        setSQLQueriesFileName("db/sql.properties");
+    }
+
+    public List<Embarcacion> obtenerEmbarcaciones() {
+        try {
+            String query = sqlQueries.getProperty("listar-embarcaciones");
+            if (query != null) {
+                List<Embarcacion> result = jdbcTemplate.query(query, new RowMapper<Embarcacion>() {
+                    @Override
+                    public Embarcacion mapRow(ResultSet rs, int rowNum) throws SQLException {
+                        Embarcacion embarcacion = new Embarcacion();
+                        embarcacion.setMatricula(rs.getString("matricula"));
+                        embarcacion.setNombre(rs.getString("nombre"));
+                        embarcacion.setTipo(TipoBarco.valueOf(rs.getString("tipo")));
+                        embarcacion.setDimensiones(rs.getInt("dimensiones"));
+                        embarcacion.setNumPlazas(rs.getInt("num_plazas"));
+                        embarcacion.setPatron(rs.getString("patron"));
+                        return embarcacion;
+                    }
+                });
+                return result;
+            } else {
+                System.err.println("Query 'listar-embarcaciones' not found in sql.properties");
+                return null;
+            }
+        } catch (DataAccessException exception) {
+            System.err.println("Unable to retrieve embarcaciones: " + exception.getMessage());
+            throw new RuntimeException("Error accessing embarcacion data", exception);
+        }
+    }
+
+    public boolean addEmbarcacion(Embarcacion embarcacion) {
+        try {
+            String query = sqlQueries.getProperty("insert-embarcacion");
+            if (query != null) {
+                int result = jdbcTemplate.update(query,
+                    embarcacion.getMatricula(),
+                    embarcacion.getNombre(),
+                    embarcacion.getTipo().name(),
+                    embarcacion.getDimensiones(),
+                    embarcacion.getNumPlazas(),
+                    embarcacion.getPatron()
+                );
+                return result > 0;
+            } else {
+                System.err.println("Query 'insert-embarcacion' not found in sql.properties");
+                return false;
+            }
+        } catch (DataAccessException exception) {
+            System.err.println("Unable to insert embarcacion: " + exception.getMessage());
+            throw new RuntimeException("Error inserting embarcacion", exception);
+        }
+    }
+}

@@ -1,0 +1,67 @@
+package es.uco.pw.practica1.model.repository;
+
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.List;
+
+import org.springframework.dao.DataAccessException;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.stereotype.Repository;
+
+import es.uco.pw.practica1.model.domain.inscripcion.Inscripcion;
+import es.uco.pw.practica1.model.domain.inscripcion.TipoInscripcion;
+
+@Repository
+public class InscripcionRepository extends AbstractRepository {
+
+    public InscripcionRepository(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
+        setSQLQueriesFileName("db/sql.properties");
+    }
+
+    public List<Inscripcion> obtenerInscripciones() {
+        try {
+            String query = sqlQueries.getProperty("listar-inscripciones");
+            if (query != null) {
+                List<Inscripcion> result = jdbcTemplate.query(query, new RowMapper<Inscripcion>() {
+                    @Override
+                    public Inscripcion mapRow(ResultSet rs, int rowNum) throws SQLException {
+                        return new Inscripcion(
+                            TipoInscripcion.valueOf(rs.getString("tipo")),
+                            rs.getString("dni"),
+                            rs.getInt("id")
+                        );
+                    }
+                });
+                return result;
+            } else {
+                System.err.println("Query 'listar-inscripciones' not found in sql.properties");
+                return null;
+            }
+        } catch (DataAccessException exception) {
+            System.err.println("Unable to retrieve inscripciones: " + exception.getMessage());
+            throw new RuntimeException("Error accessing inscripcion data", exception);
+        }
+    }
+
+    public boolean addInscripcion(Inscripcion inscripcion) {
+        try {
+            String query = sqlQueries.getProperty("insert-inscripcion");
+            if (query != null) {
+                int result = jdbcTemplate.update(query,
+                    inscripcion.getId(),
+                    inscripcion.getDni(),
+                    inscripcion.getTipo().name()
+                );
+                return result > 0;
+            } else {
+                System.err.println("Query 'insert-inscripcion' not found in sql.properties");
+                return false;
+            }
+        } catch (DataAccessException exception) {
+            System.err.println("Unable to insert inscripcion: " + exception.getMessage());
+            throw new RuntimeException("Error inserting inscripcion", exception);
+        }
+    }
+}
