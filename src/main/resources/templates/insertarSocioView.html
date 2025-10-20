@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Insertar Socio</title>
+</head>
+<body>
+    <h1>Registrar nuevo socio</h1>
+    <form th:action="@{/insertarSocio}" th:object="${socio}" method="post">
+        <label>DNI:</label>
+        <input type="text" th:field="*{dni}" required /><br>
+
+        <label>Nombre:</label>
+        <input type="text" th:field="*{nombre}" required /><br>
+
+        <label>Apellidos:</label>
+        <input type="text" th:field="*{apellidos}" required /><br>
+
+        <label>Dirección:</label>
+        <input type="text" th:field="*{direccion}" /><br>
+
+        <label>Fecha de Nacimiento:</label>
+        <input type="date" th:field="*{fechaNacimiento}" /><br>
+
+        <label>Tipo Patrón Embarcación:</label>
+        <input type="text" th:field="*{tipoPatronEmbarcacion}" /><br>
+
+        <button type="submit">Guardar Socio</button>
+    </form>
+</body>
+</html>
