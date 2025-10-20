@@ -29,10 +29,22 @@ public class InsertarSociosController {
     // Procesa el formulario y guarda el socio
     @PostMapping("/insertarSocio")
     public ModelAndView addsocio(@ModelAttribute("socio") Socio socio) {
-        socioRepository.addSocio(socio);
         ModelAndView model = new ModelAndView("resultado");
-        model.addObject("mensaje", "Socio insertado correctamente");
+
+        // Comprueba si el socio ya existe en la base de datos
+        Socio socioExistente = socioRepository.getSocioByDni(socio.getdni());
+
+        if (socioExistente != null) {
+            // Si ya existe, no se añade y se muestra mensaje
+            model.addObject("mensaje", "Error: El socio con DNI " + socio.getdni() + " ya existe.");
+        } else {
+            // Si no existe, se añade y se muestra mensaje de éxito
+            socioRepository.addSocio(socio);
+            model.addObject("mensaje", "Socio insertado correctamente.");
+        }
+
         return model;
     }
+
 
 }

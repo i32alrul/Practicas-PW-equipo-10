@@ -72,4 +72,29 @@ public class SocioRepository extends AbstractRepository {
             throw new RuntimeException("Error inserting socio", exception);
         }
     }
+
+public Socio getSocioByDni(String dni) {
+    try {
+        String query = "SELECT * FROM socio WHERE dni = ?";
+        return jdbcTemplate.queryForObject(query,
+            (rs, rowNum) -> new Socio(
+                rs.getString("dni"),
+                rs.getString("nombre"),
+                rs.getString("apellidos"),
+                rs.getString("direccion"),
+                rs.getDate("fechaNacimiento").toLocalDate(),
+                rs.getDate("fechaInscripcion").toLocalDate(),
+                rs.getString("tipo_patron_embarcacion")
+            ),
+            dni // <- argumento directamente, ya no en Object[]
+        );
+    } catch (org.springframework.dao.EmptyResultDataAccessException e) {
+        // No se encontró el socio
+        return null;
+    } catch (DataAccessException exception) {
+        System.err.println("Unable to retrieve socio by DNI: " + exception.getMessage());
+        throw new RuntimeException("Error accessing socio data", exception);
+    }
+}
+
 }
