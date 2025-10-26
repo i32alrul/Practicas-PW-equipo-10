@@ -9,6 +9,7 @@ import es.uco.pw.practica1.model.repository.InscripcionRepository;
 
 @Controller
 public class ObtenerInscripcionesController {
+
     private final InscripcionRepository inscripcionRepository;
 
     public ObtenerInscripcionesController(InscripcionRepository inscripcionRepository) {
