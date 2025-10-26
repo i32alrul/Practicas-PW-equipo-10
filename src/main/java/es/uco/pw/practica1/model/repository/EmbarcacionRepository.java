@@ -20,24 +20,14 @@ public class EmbarcacionRepository extends AbstractRepository {
         setSQLQueriesFileName("db/sql.properties");
     }
 
+    /** 
+     * 📋 Obtiene todas las embarcaciones registradas 
+     */
     public List<Embarcacion> obtenerEmbarcaciones() {
         try {
             String query = sqlQueries.getProperty("listar-embarcaciones");
             if (query != null) {
-                List<Embarcacion> result = jdbcTemplate.query(query, new RowMapper<Embarcacion>() {
-                    @Override
-                    public Embarcacion mapRow(ResultSet rs, int rowNum) throws SQLException {
-                        Embarcacion embarcacion = new Embarcacion();
-                        embarcacion.setMatricula(rs.getString("matricula"));
-                        embarcacion.setNombre(rs.getString("nombre"));
-                        embarcacion.setTipo(TipoBarco.valueOf(rs.getString("tipo")));
-                        embarcacion.setDimensiones(rs.getInt("dimensiones"));
-                        embarcacion.setNumPlazas(rs.getInt("num_plazas"));
-                        embarcacion.setPatron(rs.getString("patron"));
-                        return embarcacion;
-                    }
-                });
-                return result;
+                return jdbcTemplate.query(query, new EmbarcacionRowMapper());
             } else {
                 System.err.println("Query 'listar-embarcaciones' not found in sql.properties");
                 return null;
@@ -48,6 +38,9 @@ public class EmbarcacionRepository extends AbstractRepository {
         }
     }
 
+    /** 
+     * ➕ Inserta una nueva embarcación en la base de datos 
+     */
     public boolean addEmbarcacion(Embarcacion embarcacion) {
         try {
             String query = sqlQueries.getProperty("insert-embarcacion");
@@ -68,6 +61,63 @@ public class EmbarcacionRepository extends AbstractRepository {
         } catch (DataAccessException exception) {
             System.err.println("Unable to insert embarcacion: " + exception.getMessage());
             throw new RuntimeException("Error inserting embarcacion", exception);
+        }
+    }
+
+    /**
+     * 🔍 Busca embarcaciones disponibles (no alquiladas actualmente)
+     */
+    public List<Embarcacion> buscarDisponibles() {
+        try {
+            // puedes agregar esta query en sql.properties
+            String query = sqlQueries.getProperty("buscar-embarcaciones-disponibles");
+
+            // fallback en caso de que no esté definida en el archivo
+            if (query == null) {
+                query = "SELECT * FROM embarcacion WHERE matricula NOT IN (SELECT matriculaEmbarcacion FROM alquiler)";
+            }
+
+            return jdbcTemplate.query(query, new EmbarcacionRowMapper());
+
+        } catch (DataAccessException exception) {
+            System.err.println("Unable to search available embarcaciones: " + exception.getMessage());
+            throw new RuntimeException("Error searching available embarcaciones", exception);
+        }
+    }
+
+    /**
+     * 🔎 Busca embarcaciones por tipo
+     */
+    public List<Embarcacion> buscarPorTipo(String tipo) {
+        try {
+            String query = sqlQueries.getProperty("buscar-embarcaciones-por-tipo");
+
+            if (query == null) {
+                query = "SELECT * FROM embarcacion WHERE tipo = ?";
+            }
+
+            return jdbcTemplate.query(query, new EmbarcacionRowMapper(), tipo);
+
+        } catch (DataAccessException exception) {
+            System.err.println("Unable to search embarcaciones by type: " + exception.getMessage());
+            throw new RuntimeException("Error searching embarcaciones by type", exception);
+        }
+    }
+
+    /**
+     * 🧩 Mapper interno para convertir filas del ResultSet a objetos Embarcacion
+     */
+    private static class EmbarcacionRowMapper implements RowMapper<Embarcacion> {
+        @Override
+        public Embarcacion mapRow(ResultSet rs, int rowNum) throws SQLException {
+            Embarcacion embarcacion = new Embarcacion();
+            embarcacion.setMatricula(rs.getString("matricula"));
+            embarcacion.setNombre(rs.getString("nombre"));
+            embarcacion.setTipo(TipoBarco.valueOf(rs.getString("tipo")));
+            embarcacion.setDimensiones(rs.getInt("dimensiones"));
+            embarcacion.setNumPlazas(rs.getInt("num_plazas"));
+            embarcacion.setPatron(rs.getString("patron"));
+            return embarcacion;
         }
     }
 }

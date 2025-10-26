@@ -5,8 +5,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.ModelAndView;
+
 import es.uco.pw.practica1.model.domain.socio.Socio;
 import es.uco.pw.practica1.model.repository.SocioRepository;
+
 
 @Controller
 public class InsertarSociosController {
@@ -15,9 +17,8 @@ public class InsertarSociosController {
 
     public InsertarSociosController(SocioRepository socioRepository) {
         this.socioRepository = socioRepository;
-        this.socioRepository.setSQLQueriesFileName("db/sql.properties");
     }
-    // Muestra el formulario
+
     @GetMapping("/insertarSocio")
     public ModelAndView mostrarFormulario() {
         ModelAndView model = new ModelAndView("insertarSocioView");
@@ -25,30 +26,30 @@ public class InsertarSociosController {
         return model;
     }
 
-    // Procesa el formulario y guarda el socio
     @PostMapping("/insertarSocio")
     public ModelAndView addSocio(@ModelAttribute("socio") Socio socio) {
-        ModelAndView model = new ModelAndView("resultadoinsertarSocioView");
+        ModelAndView model = new ModelAndView("resultadoInsertarSocioView");
 
-        // Comprueba si el socio ya existe en la base de datos
-        Socio socioExistente = socioRepository.getSocioByDni(socio.getdni());
-
-        if (socioExistente != null) {
-            // Si ya existe, no se añade y se muestra mensaje
-            model.addObject("mensaje", "Error: El socio con DNI " + socio.getdni() + " ya existe.");
-        } else {
-            // Si no existe, se añade y se muestra mensaje de éxito
-            socioRepository.addSocio(socio);
-            model.addObject("mensaje", "Socio insertado correctamente.");
-        }
-        if (socio.getdni() == null || socio.getdni().isEmpty()) {
-            model.addObject("mensaje", "Error: El DNI no puede estar vacío.");
+        //  Validar que el DNI no esté vacío
+        if (socio.getDni() == null || socio.getDni().isEmpty()) {
+            model.addObject("mensaje", " Error: El DNI no puede estar vacío.");
             return model;
         }
 
+        //  Comprobar si ya existe el socio en la base de datos
+        Socio socioExistente = socioRepository.obtenerSocioPorDni(socio.getDni());
+
+        if (socioExistente != null) {
+            model.addObject("mensaje", " El socio con DNI " + socio.getDni() + " ya existe.");
+        } else {
+            boolean exito = socioRepository.addSocio(socio);
+            if (exito) {
+                model.addObject("mensaje", " Socio insertado correctamente.");
+            } else {
+                model.addObject("mensaje", " No se pudo insertar el socio. Revisa los datos.");
+            }
+        }
 
         return model;
     }
-
-
 }
