@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Ampliar Inscripción a Familiar</title>
+    <link rel="stylesheet" href="styles.css"> <!-- Tu CSS externo -->
+</head>
+<body>
+    <h1>Ampliar Inscripción de Socio</h1>
+
+    <!-- Información del titular -->
+    <div>
+        <h2>Socio titular</h2>
+        <p><strong>DNI:</strong> <span th:text="${inscripcion.dni}"></span></p>
+        <p><strong>Tipo de inscripción:</strong> <span th:text="${inscripcion.tipo}"></span></p>
+        <p><strong>Cuota actual:</strong> <span th:text="${inscripcion.cuota}"></span></p>
+    </div>
+
+    <hr>
+
+    <!-- Familiares existentes -->
+    <div>
+        <h2>Familiares añadidos</h2>
+        <ul>
+            <li th:each="familiar : ${inscripcion.familiares}">
+                <span th:text="${familiar.nombre} + ' ' + ${familiar.apellidos} + ' (DNI: ' + ${familiar.dni} + ')'"></span>
+            </li>
+            <li th:if="${#lists.isEmpty(inscripcion.familiares)}">No hay familiares añadidos.</li>
+        </ul>
+    </div>
+
+    <hr>
+
+    <!-- Formulario para añadir familiar -->
+    <div>
+        <h2>Añadir nuevo familiar</h2>
+        <form th:action="@{/ampliarInscripcion/{id}(id=${inscripcion.id})}" 
+              th:object="${nuevoFamiliar}" 
+              method="post">
+            <div>
+                <label for="dni">DNI:</label>
+                <input type="text" id="dni" th:field="*{dni}" required />
+            </div>
+            <div>
+                <label for="nombre">Nombre:</label>
+                <input type="text" id="nombre" th:field="*{nombre}" required />
+            </div>
+            <div>
+                <label for="apellidos">Apellidos:</label>
+                <input type="text" id="apellidos" th:field="*{apellidos}" required />
+            </div>
+            <div>
+                <label for="direccion">Dirección:</label>
+                <input type="text" id="direccion" th:field="*{direccion}" />
+            </div>
+            <div>
+                <label for="fechaNacimiento">Fecha de nacimiento:</label>
+                <input type="date" id="fechaNacimiento" th:field="*{fechaNacimiento}" />
+            </div>
+            <button type="submit">Añadir Familiar</button>
+        </form>
+    </div>
+
+    <!-- Mensaje de confirmación o error -->
+    <div th:if="${mensaje}">
+        <p th:text="${mensaje}"></p>
+    </div>
+
+    <hr>
+
+    <a href="/obtenerInscripciones">Volver al listado de inscripciones</a>
+</body>
+</html>
