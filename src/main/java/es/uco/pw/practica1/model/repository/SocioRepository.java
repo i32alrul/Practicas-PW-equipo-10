@@ -24,7 +24,7 @@ public class SocioRepository extends AbstractRepository {
         try {
             String query = sqlQueries.getProperty("listar-socios");
             if (query != null) {
-                List<Socio> result = jdbcTemplate.query(query, new RowMapper<Socio>() {
+                return jdbcTemplate.query(query, new RowMapper<Socio>() {
                     @Override
                     public Socio mapRow(ResultSet rs, int rowNum) throws SQLException {
                         return new Socio(
@@ -38,7 +38,6 @@ public class SocioRepository extends AbstractRepository {
                         );
                     }
                 });
-                return result;
             } else {
                 System.err.println("Query 'listar-socios' not found in sql.properties");
                 return null;
@@ -49,12 +48,13 @@ public class SocioRepository extends AbstractRepository {
         }
     }
 
+    
     public boolean addSocio(Socio socio) {
         try {
             String query = sqlQueries.getProperty("insert-socio");
             if (query != null) {
                 int result = jdbcTemplate.update(query,
-                    socio.getdni(),
+                    socio.getDni(),
                     socio.getNombre(),
                     socio.getApellidos(),
                     socio.getDireccion(),
@@ -72,4 +72,77 @@ public class SocioRepository extends AbstractRepository {
             throw new RuntimeException("Error inserting socio", exception);
         }
     }
+
+    public boolean actualizarSocio(Socio socio) {
+        try {
+            String query = sqlQueries.getProperty("update-socio");
+            if (query != null) {
+                int result = jdbcTemplate.update(query,
+                    socio.getNombre(),
+                    socio.getApellidos(),
+                    socio.getDireccion(),
+                    socio.getFechaNacimiento(),
+                    socio.getFechaInscripcion(),
+                    socio.getTipo_patron_embarcacion(),
+                    socio.getDni()
+                );
+                return result > 0;
+            } else {
+                System.err.println("Query 'update-socio' not found in sql.properties");
+                return false;
+            }
+        } catch (DataAccessException exception) {
+            System.err.println("Unable to update socio: " + exception.getMessage());
+            throw new RuntimeException("Error updating socio", exception);
+        }
+    }
+
+   
+    public boolean eliminarSocio(String dni) {
+        try {
+            String query = sqlQueries.getProperty("delete-socio");
+            if (query != null) {
+                int result = jdbcTemplate.update(query, dni);
+                return result > 0;
+            } else {
+                System.err.println("Query 'delete-socio' not found in sql.properties");
+                return false;
+            }
+        } catch (DataAccessException exception) {
+            System.err.println("Unable to delete socio: " + exception.getMessage());
+            throw new RuntimeException("Error deleting socio", exception);
+        }
+    }
+        /**
+     * Obtiene un socio por su DNI.
+     * @param dni DNI del socio a buscar
+     * @return El socio encontrado o null si no existe
+     */
+    public Socio obtenerSocioPorDni(String dni) {
+        try {
+            String query = sqlQueries.getProperty("obtener-socio-por-dni");
+
+            return jdbcTemplate.queryForObject(query, new RowMapper<Socio>() {
+                @Override
+                public Socio mapRow(ResultSet rs, int rowNum) throws SQLException {
+                    return new Socio(
+                        rs.getString("dni"),
+                        rs.getString("nombre"),
+                        rs.getString("apellidos"),
+                        rs.getString("direccion"),
+                        rs.getDate("fechaNacimiento").toLocalDate(),
+                        rs.getDate("fechaInscripcion").toLocalDate(),
+                        rs.getString("tipo_patron_embarcacion")
+                    );
+                }
+            }, dni);
+        } catch (org.springframework.dao.EmptyResultDataAccessException e) {
+            // No se encontró ningún socio con ese DNI
+            return null;
+        } catch (DataAccessException exception) {
+            System.err.println("Unable to retrieve socio by DNI: " + exception.getMessage());
+            throw new RuntimeException("Error accessing socio data", exception);
+        }
+    }
+
 }

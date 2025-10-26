@@ -27,6 +27,7 @@ CREATE TABLE IF NOT EXISTS `inscripcion` (
     `id` INT(3) PRIMARY KEY,
     `dni` VARCHAR(64) NOT NULL,
     `tipo` VARCHAR(64) NOT NULL,
+    `cuota` DOUBLE NOT NULL DEFAULT 0.0,
     CONSTRAINT `ck_tipo_2` CHECK (`tipo` IN ('INDIVIDUAL', 'FAMILIAR', 'NONE')),
     CONSTRAINT `fk_inscripcion` FOREIGN KEY (`dni`) REFERENCES `socio`(`dni`)
 );

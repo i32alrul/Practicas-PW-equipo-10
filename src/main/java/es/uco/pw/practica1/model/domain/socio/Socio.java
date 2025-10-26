@@ -34,11 +34,11 @@ public class Socio {
         this.tipo_patron_embarcacion = tipo_patron_embarcacion;
     }
 
-    public String getdni() {
+    public String getDni() {
         return dni;
     }
 
-    public void setdni(String dni) {
+    public void setDni(String dni) {
         this.dni = dni;
     }
 

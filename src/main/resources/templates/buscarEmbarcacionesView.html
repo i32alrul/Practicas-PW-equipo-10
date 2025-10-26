@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Buscar Embarcaciones Disponibles</title>
+</head>
+<body>
+    <h1>Embarcaciones disponibles</h1>
+
+    <form action="/buscarEmbarcaciones" method="get">
+        <label for="tipo">Filtrar por tipo:</label>
+        <input type="text" id="tipo" name="tipo" placeholder="Velero, Lancha, Yate..." />
+        <button type="submit">Buscar</button>
+    </form>
+
+    <hr/>
+
+    <div th:if="${mensaje}">
+        <p th:text="${mensaje}" style="color:red;"></p>
+    </div>
+
+    <table border="1" th:if="${embarcaciones}">
+        <thead>
+            <tr>
+                <th>Matrícula</th>
+                <th>Nombre</th>
+                <th>Tipo</th>
+                <th>Dimensiones</th>
+                <th>Número de plazas</th>
+                <th>Patrón</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="emb : ${embarcaciones}">
+                <td th:text="${emb.matricula}"></td>
+                <td th:text="${emb.nombre}"></td>
+                <td th:text="${emb.tipo}"></td>
+                <td th:text="${emb.dimensiones}"></td>
+                <td th:text="${emb.numPlazas}"></td>
+                <td th:text="${emb.patron}"></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p th:if="${embarcaciones == null or #lists.isEmpty(embarcaciones)}">
+        No se encontraron embarcaciones.
+    </p>
+
+    <br/>
+    <a href="/">Volver al inicio</a>
+</body>
+</html>

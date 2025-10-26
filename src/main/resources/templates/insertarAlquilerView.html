@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Insertar Alquiler</title>
+</head>
+<body>
+    <h2>Insertar nuevo alquiler</h2>
+
+    <form th:action="@{/insertarAlquiler}" method="post" th:object="${alquiler}">
+        <label>ID:</label>
+        <input type="number" th:field="*{id}" required><br><br>
+
+        <label>Titular:</label>
+        <input type="text" th:field="*{titular}" required><br><br>
+
+        <label>DNI Socio:</label>
+        <input type="text" th:field="*{dniSocio}" required><br><br>
+
+        <label>Matrícula Embarcación:</label>
+        <input type="text" th:field="*{matriculaEmbarcacion}" required><br><br>
+
+        <input type="submit" value="Insertar alquiler">
+    </form>
+
+    <br>
+    <a href="/">Volver al inicio</a>
+</body>
+</html>

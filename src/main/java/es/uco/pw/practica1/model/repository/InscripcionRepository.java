@@ -64,4 +64,53 @@ public class InscripcionRepository extends AbstractRepository {
             throw new RuntimeException("Error inserting inscripcion", exception);
         }
     }
+
+    public Inscripcion getInscripcionById(int id) {
+        try {
+            String query = sqlQueries.getProperty("listar-inscripcion-by-id");
+            if (query != null) {
+                return jdbcTemplate.queryForObject(
+                    query,
+                    new Object[]{id},
+                    (rs, rowNum) -> {
+                        Inscripcion inscripcion = new Inscripcion();
+                        inscripcion.setId(rs.getInt("id"));
+                        inscripcion.setDni(rs.getString("dni"));
+                        inscripcion.setTipo(TipoInscripcion.valueOf(rs.getString("tipo")));
+
+                        return inscripcion;
+                    }
+                );
+            } else {
+                System.err.println("Query 'select-inscripcion-by-id' not found in sql.properties");
+                return null;
+            }
+        } catch (DataAccessException exception) {
+            System.err.println("Unable to retrieve inscripcion: " + exception.getMessage());
+            throw new RuntimeException("Error retrieving inscripcion", exception);
+        }
+    }
+
+    public boolean updateInscripcion(Inscripcion inscripcion) {
+        try {
+            String query = sqlQueries.getProperty("update-inscripcion");
+            if (query != null) {
+                int result = jdbcTemplate.update(
+                    query,
+                    inscripcion.getDni(),
+                    inscripcion.getTipo().name(),
+                    inscripcion.getId() // suponiendo que se actualiza por id
+                );
+                return result > 0;
+            } else {
+                System.err.println("Query 'update-inscripcion' not found in sql.properties");
+                return false;
+            }
+        } catch (DataAccessException exception) {
+            System.err.println("Unable to update inscripcion: " + exception.getMessage());
+            throw new RuntimeException("Error updating inscripcion", exception);
+        }
+    }
+
+
 }

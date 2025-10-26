@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Obtener Inscripciones</title>
+</head>
+
+<body>
+    <h1>Lista de Inscripciones</h1>
+
+    <!-- Si la lista está vacía -->
+    <p th:if="${#lists.isEmpty(inscripciones)}">No hay inscripciones disponibles.</p>
+
+    <!-- Si la lista tiene datos -->
+    <table border="1" th:if="${!#lists.isEmpty(inscripciones)}">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>DNI</th>
+                <th>Tipo</th>
+                <th>Cuota</th> 
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="inscripcion : ${inscripciones}">
+                <td th:text="${inscripcion.id}"></td>
+                <td th:text="${inscripcion.dni}"></td>
+                <td th:text="${inscripcion.tipo}"></td>
+                <td th:text="${inscripcion.cuota}"></td> 
+            </tr>
+        </tbody>
+    </table>
+</body>
+
+</html>
