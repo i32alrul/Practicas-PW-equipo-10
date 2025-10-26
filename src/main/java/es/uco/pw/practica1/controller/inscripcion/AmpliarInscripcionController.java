@@ -57,7 +57,7 @@ public class AmpliarInscripcionController {
         Inscripcion inscripcion = inscripcionRepository.getInscripcionById(id);
 
         if (inscripcion == null) {
-            model.setViewName("resultado");
+            model.setViewName("resultadoAmpliarInscripcionView");
             model.addObject("mensaje", "Error: Inscripción no encontrada.");
             return model;
         }
