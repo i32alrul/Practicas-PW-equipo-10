@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Resultado Inserción Socio</title>
+    <link rel="stylesheet" href="styles.css"> <!-- tu CSS externo -->
+</head>
+<body>
+    <h1>Resultado de la Inserción</h1>
+
+    <!-- Muestra mensaje de éxito o error -->
+    <div th:if="${mensaje}" th:text="${mensaje}"></div>
+
+    <!-- Botón para volver al formulario -->
+    <a href="/insertarSocio">Volver al formulario</a>
+</body>
+</html>

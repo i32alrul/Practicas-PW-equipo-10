@@ -27,8 +27,8 @@ public class InsertarSociosController {
 
     // Procesa el formulario y guarda el socio
     @PostMapping("/insertarSocio")
-    public ModelAndView addsocio(@ModelAttribute("socio") Socio socio) {
-        ModelAndView model = new ModelAndView("resultado");
+    public ModelAndView addSocio(@ModelAttribute("socio") Socio socio) {
+        ModelAndView model = new ModelAndView("resultadoinsertarSocioView");
 
         // Comprueba si el socio ya existe en la base de datos
         Socio socioExistente = socioRepository.getSocioByDni(socio.getdni());
@@ -41,6 +41,11 @@ public class InsertarSociosController {
             socioRepository.addSocio(socio);
             model.addObject("mensaje", "Socio insertado correctamente.");
         }
+        if (socio.getdni() == null || socio.getdni().isEmpty()) {
+            model.addObject("mensaje", "Error: El DNI no puede estar vacío.");
+            return model;
+        }
+
 
         return model;
     }

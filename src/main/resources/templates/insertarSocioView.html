@@ -1,30 +1,48 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
+    <meta charset="UTF-8">
     <title>Insertar Socio</title>
+    <link rel="stylesheet" href="styles.css"> <!-- CSS externo -->
 </head>
 <body>
     <h1>Registrar nuevo socio</h1>
+
+    <!-- Formulario Thymeleaf -->
     <form th:action="@{/insertarSocio}" th:object="${socio}" method="post">
-        <label>DNI:</label>
-        <input type="text" th:field="*{dni}" required /><br>
+        <div>
+            <label for="dni">DNI:</label>
+            <input type="text" id="dni" th:field="*{dni}" required />
+        </div>
 
-        <label>Nombre:</label>
-        <input type="text" th:field="*{nombre}" required /><br>
+        <div>
+            <label for="nombre">Nombre:</label>
+            <input type="text" id="nombre" th:field="*{nombre}" required />
+        </div>
 
-        <label>Apellidos:</label>
-        <input type="text" th:field="*{apellidos}" required /><br>
+        <div>
+            <label for="apellidos">Apellidos:</label>
+            <input type="text" id="apellidos" th:field="*{apellidos}" required />
+        </div>
 
-        <label>Dirección:</label>
-        <input type="text" th:field="*{direccion}" /><br>
+        <div>
+            <label for="direccion">Dirección:</label>
+            <input type="text" id="direccion" th:field="*{direccion}" />
+        </div>
 
-        <label>Fecha de Nacimiento:</label>
-        <input type="date" th:field="*{fechaNacimiento}" /><br>
+        <div>
+            <label for="fechaNacimiento">Fecha de Nacimiento:</label>
+            <input type="date" id="fechaNacimiento" th:field="*{fechaNacimiento}" />
+        </div>
 
-        <label>Tipo Patrón Embarcación:</label>
-        <input type="text" th:field="*{tipo_patron_embarcacion}" /><br>
+        <div>
+            <label for="tipo_patron_embarcacion">Tipo Patrón Embarcación:</label>
+            <input type="text" id="tipo_patron_embarcacion" th:field="*{tipo_patron_embarcacion}" />
+        </div>
 
-        <button type="submit">Guardar Socio</button>
+        <div>
+            <button type="submit">Guardar Socio</button>
+        </div>
     </form>
 </body>
 </html>
