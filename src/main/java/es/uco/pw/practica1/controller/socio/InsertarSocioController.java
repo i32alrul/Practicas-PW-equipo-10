@@ -29,7 +29,7 @@ public class InsertarSocioController {
     @GetMapping("/insertarSocio")
     public ModelAndView mostrarFormulario() {
         modelAndView.setViewName("insertarSocioView.html");
-        modelAndView.addObject("nuevoSocio", new Socio());
+        modelAndView.addObject("socio", new Socio());
         return modelAndView;
     }
 
@@ -37,7 +37,7 @@ public class InsertarSocioController {
      * Procesa el formulario de inserción del socio
      */
     @PostMapping("/insertarSocio")
-    public ModelAndView insertarSocio(@ModelAttribute("nuevoSocio") Socio socio, SessionStatus sessionStatus) {
+    public ModelAndView insertarSocio(@ModelAttribute("socio") Socio socio, SessionStatus sessionStatus) {
 
         System.out.println("[InsertarSocioController] Recibido socio: " + socio.getDni() + " - " + socio.getNombre());
 
