@@ -43,7 +43,7 @@ public class EliminarSocioController {
         var socioExistente = socioRepository.obtenerSocioPorDni(dni);
 
         if (socioExistente == null) {
-            model.addObject("mensaje", "⚠️ No existe ningún socio con el DNI: " + dni);
+            model.addObject("mensaje", " No existe ningún socio con el DNI: " + dni);
             return model;
         }
 
