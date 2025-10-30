@@ -37,6 +37,9 @@ public class InsertarSociosController {
         }
 
         //  Comprobar si ya existe el socio en la base de datos
+
+        System.out.println("DNI socio que vamos a insertar: " + socio.getDni());
+
         Socio socioExistente = socioRepository.obtenerSocioPorDni(socio.getDni());
 
         if (socioExistente != null) {

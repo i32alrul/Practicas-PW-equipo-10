@@ -52,6 +52,7 @@ public class SocioRepository extends AbstractRepository {
     public boolean addSocio(Socio socio) {
         try {
             String query = sqlQueries.getProperty("insert-socio");
+            
             if (query != null) {
                 int result = jdbcTemplate.update(query,
                     socio.getDni(),
@@ -60,6 +61,16 @@ public class SocioRepository extends AbstractRepository {
                     socio.getDireccion(),
                     socio.getFechaNacimiento(),
                     socio.getFechaInscripcion(),
+                    socio.getTipo_patron_embarcacion()
+                );
+                System.out.println("Query a ejecutar: " + query);
+                System.out.println("Parámetros: " +
+                    socio.getDni() + ", " +
+                    socio.getNombre() + ", " +
+                    socio.getApellidos() + ", " +
+                    socio.getDireccion() + ", " +
+                    socio.getFechaNacimiento() + ", " +
+                    socio.getFechaInscripcion() + ", " +
                     socio.getTipo_patron_embarcacion()
                 );
                 return result > 0;

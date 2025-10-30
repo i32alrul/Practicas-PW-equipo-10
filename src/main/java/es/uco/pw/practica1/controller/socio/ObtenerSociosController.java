@@ -17,7 +17,7 @@ public class ObtenerSociosController {
         this.socioRepository.setSQLQueriesFileName("db/sql.properties");
     }
 
-    @GetMapping("/verSocios")
+    @GetMapping("/obtenerSocios")
     public ModelAndView obtenerSocios() {
         List<Socio> socios = socioRepository.obtenerSocios();
         ModelAndView model = new ModelAndView("obtenerSociosView");
