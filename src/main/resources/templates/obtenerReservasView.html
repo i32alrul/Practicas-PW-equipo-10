@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Lista de Reservas</title>
+</head>
+<body>
+<h1>Lista de Reservas</h1>
+
+<p th:if="${#lists.isEmpty(reservas)}">No hay reservas registradas.</p>
+
+<table border="1" th:if="${!#lists.isEmpty(reservas)}">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Fecha de Reserva</th>
+            <th>Plazas</th>
+            <th>Propósito</th>
+            <th>Patrón</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr th:each="reserva : ${reservas}">
+            <td th:text="${reserva.id}"></td>
+            <td th:text="${reserva.fechaReserva}"></td>
+            <td th:text="${reserva.plazas}"></td>
+            <td th:text="${reserva.proposito}"></td>
+            <td th:text="${reserva.patron}"></td>
+        </tr>
+    </tbody>
+</table>
+</body>
+</html>
