@@ -16,7 +16,7 @@ public class ObtenerReservasController {
 
     @GetMapping("/verReservas")
     public ModelAndView obtenerReservas() {
-        ModelAndView mv = new ModelAndView("verReservasView");
+        ModelAndView mv = new ModelAndView("obtenerReservasView");
 
         try {
             mv.addObject("reservas", reservaRepository.obtenerReservas());
