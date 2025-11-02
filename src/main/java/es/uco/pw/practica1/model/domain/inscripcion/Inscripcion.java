@@ -22,13 +22,13 @@ public class Inscripcion {
 
     }
 
-    public Inscripcion(TipoInscripcion tipo, String dni, int id)
+    public Inscripcion(TipoInscripcion tipo, String dni, int id, double cuota)
     {
         this.tipo=tipo;
         this.dni=dni;
         this.id=id;
         this.familiares = new ArrayList<>();
-        this.cuota = 0;
+        this.cuota = cuota;
     }
 
     public TipoInscripcion getTipo() {
