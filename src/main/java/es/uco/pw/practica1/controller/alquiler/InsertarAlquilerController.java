@@ -28,7 +28,7 @@ public class InsertarAlquilerController {
     //  Método para procesar el formulario
     @PostMapping("/insertarAlquiler")
     public ModelAndView insertarAlquiler(@ModelAttribute("alquiler") Alquiler alquiler) {
-        ModelAndView mv = new ModelAndView("resultadoInsertarAlquilerView");
+        ModelAndView mv = new ModelAndView("insertarAlquilerView");
 
         try {
             boolean exito = alquilerRepository.addAlquiler(alquiler);

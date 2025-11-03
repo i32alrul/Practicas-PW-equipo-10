@@ -3,27 +3,39 @@
 <head>
     <meta charset="UTF-8">
     <title>Insertar Alquiler</title>
+    <link rel="stylesheet" href="styles.css"> <!-- CSS externo -->
 </head>
 <body>
-    <h2>Insertar nuevo alquiler</h2>
+    <h1>Registrar nuevo alquiler</h1>
 
-    <form th:action="@{/insertarAlquiler}" method="post" th:object="${alquiler}">
-        <label>ID:</label>
-        <input type="number" th:field="*{id}" required><br><br>
+    <!-- Formulario Thymeleaf -->
+    <form th:action="@{/insertarAlquiler}" th:object="${alquiler}" method="post">
+        <div>
+            <label for="id">ID del Alquiler:</label>
+            <input type="number" id="id" th:field="*{id}" required />
+        </div>
 
-        <label>Titular:</label>
-        <input type="text" th:field="*{titular}" required><br><br>
+        <div>
+            <label for="titular">Titular:</label>
+            <input type="text" id="titular" th:field="*{titular}" required />
+        </div>
 
-        <label>DNI Socio:</label>
-        <input type="text" th:field="*{dniSocio}" required><br><br>
+        <div>
+            <label for="dniSocio">DNI del Socio:</label>
+            <input type="text" id="dniSocio" th:field="*{dniSocio}" required />
+        </div>
 
-        <label>Matrícula Embarcación:</label>
-        <input type="text" th:field="*{matriculaEmbarcacion}" required><br><br>
+        <div>
+            <label for="matriculaEmbarcacion">Matrícula de la Embarcación:</label>
+            <input type="text" id="matriculaEmbarcacion" th:field="*{matriculaEmbarcacion}" required />
+        </div>
 
-        <input type="submit" value="Insertar alquiler">
+        <div>
+            <button type="submit">Guardar Alquiler</button>
+        </div>
     </form>
-
-    <br>
-    <a href="/">Volver al inicio</a>
+    <div class="acciones">
+        <a href="/home">Volver al inicio</a>
+    </div>
 </body>
 </html>
