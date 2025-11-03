@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS `socio` (
     `direccion` VARCHAR(64) NOT NULL,
     `fechaNacimiento` DATE NOT NULL,
     `fechaInscripcion` DATE NOT NULL,
+    `idInscripcion` INT(3) NOT NULL,
     `tipo_patron_embarcacion` VARCHAR(64) NOT NULL
 );
 
