@@ -3,30 +3,46 @@
 <head>
     <meta charset="UTF-8">
     <title>Insertar Reserva</title>
+    <link rel="stylesheet" href="styles.css"> <!-- CSS externo -->
 </head>
 <body>
-<h1>Registrar nueva reserva</h1>
+    <h1>Registrar nueva reserva</h1>
 
-<form th:action="@{/insertarReserva}" th:object="${reserva}" method="post">
+    <!-- Formulario Thymeleaf -->
+    <form th:action="@{/insertarReserva}" th:object="${reserva}" method="post">
+        
+        <div>
+            <label for="id">ID de la Reserva:</label>
+            <input type="number" id="id" th:field="*{id}" required />
+        </div>
 
-    <label>ID:</label>
-    <input type="number" th:field="*{id}" required><br>
+        <div>
+            <label for="fechaReserva">Fecha de Reserva:</label>
+            <input type="date" id="fechaReserva" th:field="*{fechaReserva}" required />
+        </div>
 
-    <label>Fecha de reserva:</label>
-    <input type="date" th:field="*{fechaReserva}" required><br>
+        <div>
+            <label for="plazas">Número de Plazas:</label>
+            <input type="number" id="plazas" th:field="*{plazas}" required />
+        </div>
 
-    <label>Plazas:</label>
-    <input type="number" th:field="*{plazas}" required><br>
+        <div>
+            <label for="proposito">Propósito:</label>
+            <input type="text" id="proposito" th:field="*{proposito}" required />
+        </div>
 
-    <label>Propósito:</label>
-    <input type="text" th:field="*{proposito}" required><br>
+        <div>
+            <label for="patron">Patrón a Cargo:</label>
+            <input type="text" id="patron" th:field="*{patron}" required />
+        </div>
 
-    <label>Patrón:</label>
-    <input type="text" th:field="*{patron}" required><br>
-
-    <button type="submit">Guardar Reserva</button>
-</form>
-
-<a th:href="@{/}">Volver al inicio</a>
+        <div>
+            <button type="submit">Guardar Reserva</button>
+        </div>
+    </form>
+    
+    <div class="acciones">
+        <a href="/home">Volver al inicio</a>
+    </div>
 </body>
 </html>
