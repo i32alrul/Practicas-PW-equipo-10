@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Registrar Embarcación</title>
+</head>
+<body>
+    <h2>Registrar nueva embarcación</h2>
+
+    <form th:action="@{/insertarEmbarcacion}" method="post" th:object="${embarcacion}">
+        <label>Matrícula:</label>
+        <input type="text" th:field="*{matricula}" required><br><br>
+
+        <label>Nombre:</label>
+        <input type="text" th:field="*{nombre}" required><br><br>
+
+        <label>Tipo:</label>
+        <select th:field="*{tipo}" required>
+            <option value="">Seleccione un tipo</option>
+            <option value="BARCO">Barco</option>
+            <option value="VELERO">Velero</option>
+            <option value="YATE">Yate</option>
+            <option value="KAYAK">Kayak</option>
+        </select><br><br>
+
+        <label>Dimensiones (metros):</label>
+        <input type="number" th:field="*{dimensiones}" required><br><br>
+
+        <label>Número de plazas:</label>
+        <input type="number" th:field="*{numPlazas}" required><br><br>
+
+        <label>Patrón (DNI):</label>
+        <input type="text" th:field="*{patron}"><br><br>
+
+        <input type="submit" value="Registrar embarcación">
+    </form>
+
+    <br>
+    <a href="/">Volver al inicio</a>
+</body>
+</html>
