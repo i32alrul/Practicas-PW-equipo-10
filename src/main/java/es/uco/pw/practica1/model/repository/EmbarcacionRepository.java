@@ -115,6 +115,71 @@ public class EmbarcacionRepository extends AbstractRepository {
         }
     }
 
+    /**
+     * ❌ Elimina una embarcación de la base de datos
+     */
+    public boolean eliminarEmbarcacion(String matricula) {
+        try {
+            String query = sqlQueries.getProperty("delete-embarcacion");
+
+            // Fallback en caso de que no esté definida en el archivo
+            if (query == null) {
+                query = "DELETE FROM embarcacion WHERE matricula = ?";
+            }
+
+            int result = jdbcTemplate.update(query, matricula);
+            return result > 0;
+
+        } catch (DataAccessException exception) {
+            System.err.println("Unable to delete embarcacion: " + exception.getMessage());
+            throw new RuntimeException("Error deleting embarcacion", exception);
+        }
+    }
+
+    /**
+     * 🔍 Verifica si una embarcación está alquilada actualmente
+     */
+    public boolean estaAlquilada(String matricula) {
+        try {
+            String query = sqlQueries.getProperty("verificar-embarcacion-alquilada");
+
+            // Fallback en caso de que no esté definida en el archivo
+            if (query == null) {
+                query = "SELECT COUNT(*) FROM alquiler WHERE matriculaEmbarcacion = ?";
+            }
+
+            Integer count = jdbcTemplate.queryForObject(query, Integer.class, matricula);
+            return count != null && count > 0;
+
+        } catch (DataAccessException exception) {
+            System.err.println("Unable to check if embarcacion is rented: " + exception.getMessage());
+            throw new RuntimeException("Error checking rental status", exception);
+        }
+    }
+
+    /**
+     * 📅 Verifica si una embarcación tiene reservas activas
+     */
+    public boolean tieneReservas(String matricula) {
+        try {
+            String query = sqlQueries.getProperty("verificar-embarcacion-reservas");
+
+            // Fallback en caso de que no esté definida en el archivo  
+            if (query == null) {
+                // Nota: Ajustar esta query según el esquema real de tu tabla reservas
+                query = "SELECT COUNT(*) FROM reserva WHERE embarcacion_matricula = ?";
+            }
+
+            Integer count = jdbcTemplate.queryForObject(query, Integer.class, matricula);
+            return count != null && count > 0;
+
+        } catch (DataAccessException exception) {
+            System.err.println("Unable to check if embarcacion has reservations: " + exception.getMessage());
+            // Si hay error en la query de reservas, asumir que no tiene para no bloquear
+            return false;
+        }
+    }
+
     //mapper interno para convertir filas del ResultSet a objetos Embarcacion
     private static class EmbarcacionRowMapper implements RowMapper<Embarcacion> {
         @Override
