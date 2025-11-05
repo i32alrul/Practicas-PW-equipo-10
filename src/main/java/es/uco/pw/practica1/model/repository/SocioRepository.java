@@ -73,7 +73,7 @@ public class SocioRepository extends AbstractRepository {
                     socio.getDireccion() + ", " +
                     socio.getFechaNacimiento() + ", " +
                     socio.getFechaInscripcion() + ", " +
-                    socio.getTipo_patron_embarcacion() + ", " +
+                    socio.getIdInscripcion() + ", " +
                     socio.getTipo_patron_embarcacion()
                 );
                 return result > 0;
