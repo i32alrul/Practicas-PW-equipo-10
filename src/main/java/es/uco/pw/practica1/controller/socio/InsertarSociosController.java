@@ -50,29 +50,34 @@ public class InsertarSociosController {
         if (socioExistente != null) {
             model.addObject("mensaje", " El socio con DNI " + socio.getDni() + " ya existe.");
         } else {
-            boolean exito = socioRepository.addSocio(socio);
-            if (exito) {
-                model.addObject("mensaje", " Socio insertado correctamente.");
-                Inscripcion inscripcion = new Inscripcion();
-                inscripcion.setDni(socio.getDni());
-                inscripcion.setTipo(TipoInscripcion.INDIVIDUAL); // o el tipo que consideres por defecto
-                inscripcion.setId(generarNuevoId()); // puedes usar un método del repositorio o generarlo aquí
-                inscripcion.setCuota(300.0); // o alguna cuota base
+            int nuevoId = generarNuevoId();
 
-                boolean inscripcionCreada = inscripcionRepository.addInscripcion(inscripcion);
-                if (inscripcionCreada) {
-                    model.addObject("mensaje", "Socio insertado y inscripción creada correctamente.");
-                } else {
-                    model.addObject("mensaje", "Socio insertado, pero no se pudo crear la inscripción.");
-                }
-            
-            } else {
-                model.addObject("mensaje", " No se pudo insertar el socio. Revisa los datos.");
+            Inscripcion inscripcion = new Inscripcion();
+            inscripcion.setId(nuevoId);
+            inscripcion.setDni(socio.getDni());
+            inscripcion.setTipo(TipoInscripcion.INDIVIDUAL);
+            inscripcion.setCuota(300.0);
+
+            boolean inscripcionCreada = inscripcionRepository.addInscripcion(inscripcion);
+
+            if (!inscripcionCreada) {
+                model.addObject("mensaje", "No se pudo crear la inscripción para el socio.");
+                return model;
             }
 
+            // 2️⃣ Asignar el ID de inscripción al socio antes de insertarlo
+            socio.setIdInscripcion(nuevoId);
+
+            // 3️⃣ Insertar el socio con el idInscripcion correcto
+            boolean socioInsertado = socioRepository.addSocio(socio);
+
+            if (socioInsertado) {
+                model.addObject("mensaje", "Socio e inscripción creados correctamente (ID Inscripción: " + nuevoId + ").");
+            } else {
+                model.addObject("mensaje", "No se pudo insertar el socio, aunque se creó la inscripción.");
+            }
 
         }
-
         return model;
     }
 
