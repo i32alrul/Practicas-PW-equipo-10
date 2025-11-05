@@ -13,7 +13,9 @@ CREATE TABLE IF NOT EXISTS `socio` (
     `fechaNacimiento` DATE NOT NULL,
     `fechaInscripcion` DATE NOT NULL,
     `idInscripcion` INT(3) NOT NULL,
-    `tipo_patron_embarcacion` VARCHAR(64) NOT NULL
+    `tipo_patron_embarcacion` VARCHAR(64) NOT NULL,
+    CONSTRAINT `fk_socio_inscripcion` FOREIGN KEY (`idInscripcion`) REFERENCES `inscripcion`(`id`)
+
 );
 
 CREATE TABLE IF NOT EXISTS `patron` (
@@ -29,8 +31,7 @@ CREATE TABLE IF NOT EXISTS `inscripcion` (
     `dni` VARCHAR(64) NOT NULL,
     `tipo` VARCHAR(64) NOT NULL,
     `cuota` DOUBLE NOT NULL DEFAULT 0.0,
-    CONSTRAINT `ck_tipo_2` CHECK (`tipo` IN ('INDIVIDUAL', 'FAMILIAR', 'NONE')),
-    CONSTRAINT `fk_inscripcion` FOREIGN KEY (`dni`) REFERENCES `socio`(`dni`)
+    CONSTRAINT `ck_tipo_2` CHECK (`tipo` IN ('INDIVIDUAL', 'FAMILIAR', 'NONE'))
 );
 
 CREATE TABLE IF NOT EXISTS `embarcacion` (
