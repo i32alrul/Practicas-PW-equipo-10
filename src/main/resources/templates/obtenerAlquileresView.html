@@ -12,19 +12,17 @@
     <thead>
         <tr>
             <th>ID</th>
-            <th>Socio</th>
-            <th>Embarcación</th>
-            <th>Fecha Inicio</th>
-            <th>Fecha Fin</th>
+            <th>Titular</th>
+            <th>DNI del Socio</th>
+            <th>Matrícula de la Embarcación</th>
         </tr>
     </thead>
     <tbody>
         <tr th:each="alquiler : ${alquileres}">
             <td th:text="${alquiler.id}"></td>
-            <td th:text="${alquiler.socio}"></td>
-            <td th:text="${alquiler.embarcacion}"></td>
-            <td th:text="${alquiler.fechaInicio}"></td>
-            <td th:text="${alquiler.fechaFin}"></td>
+            <td th:text="${alquiler.titular}"></td>
+            <td th:text="${alquiler.dniSocio}"></td>
+            <td th:text="${alquiler.matriculaEmbarcacion}"></td>
         </tr>
     </tbody>
 </table>

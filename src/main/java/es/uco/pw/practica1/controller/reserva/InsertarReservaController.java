@@ -33,7 +33,7 @@ public class InsertarReservaController {
      */
     @PostMapping("/insertarReserva")
     public ModelAndView insertarReserva(@ModelAttribute("reserva") Reserva reserva) {
-        ModelAndView mv = new ModelAndView("resultadoInsertarReservaView");
+        ModelAndView mv = new ModelAndView("InsertarReservaView");
 
         try {
             boolean exito = reservaRepository.addReserva(reserva);
