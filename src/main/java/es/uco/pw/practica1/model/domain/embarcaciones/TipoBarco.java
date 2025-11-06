@@ -5,5 +5,6 @@ public enum TipoBarco {
     VELERO,
     MOTO,
     YATE,
+    KAYAK,
     NONE
 }

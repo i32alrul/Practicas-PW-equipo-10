@@ -17,10 +17,8 @@
         <label>Tipo:</label>
         <select th:field="*{tipo}" required>
             <option value="">Seleccione un tipo</option>
-            <option value="BARCO">Barco</option>
-            <option value="VELERO">Velero</option>
-            <option value="YATE">Yate</option>
-            <option value="KAYAK">Kayak</option>
+            <option th:each="tipo : ${tiposBarco}" th:if="${tipo != T(es.uco.pw.practica1.model.domain.embarcaciones.TipoBarco).NONE}" th:value="${tipo}" th:text="${tipo}">
+            </option>
         </select><br><br>
 
         <label>Dimensiones (metros):</label>
