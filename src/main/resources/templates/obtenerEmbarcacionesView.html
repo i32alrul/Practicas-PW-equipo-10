@@ -18,6 +18,7 @@
                 <th>Dimensiones (m)</th>
                 <th>Número de plazas</th>
                 <th>Patrón</th>
+                <th>Acciones</th>
             </tr>
         </thead>
         <tbody>
@@ -28,6 +29,14 @@
                 <td th:text="${embarcacion.dimensiones}">Dimensiones</td>
                 <td th:text="${embarcacion.numPlazas}">Plazas</td>
                 <td th:text="${embarcacion.patron ?: 'No asignado'}">Patrón</td>
+                <td>
+                    <form th:action="@{/seleccionarEmbarcacion}" method="post" style="display:inline;">
+                        <input type="hidden" name="embarcacionMatricula" th:value="${embarcacion.matricula}" />
+                        <input type="submit" value="Asignar patrón" />
+                    </form>
+                    <!-- Enlace de depuración para eliminar (llama al endpoint GET de prueba) -->
+                    <a th:href="@{'/eliminarEmbarcacion/' + ${embarcacion.matricula}}" style="margin-left:8px;">Eliminar (prueba)</a>
+                </td>
             </tr>
         </tbody>
     </table>

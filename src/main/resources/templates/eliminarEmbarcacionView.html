@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Eliminar Embarcación</title>
+</head>
+<body>
+    <h2>Eliminar embarcación</h2>
+
+    <div th:if="${mensaje}" style="color: red;">
+        <p th:text="${mensaje}"></p>
+    </div>
+
+    <div th:if="${embarcaciones != null and !embarcaciones.isEmpty()}">
+        <h3>Lista de embarcaciones:</h3>
+        <div th:each="embarcacion : ${embarcaciones}">
+            <p>
+                <strong th:text="${embarcacion.nombre}">Nombre</strong>
+                (Matrícula: <span th:text="${embarcacion.matricula}">Matrícula</span>)
+                - Tipo: <span th:text="${embarcacion.tipo}">Tipo</span>
+            </p>
+            <form th:action="@{/procesarEliminacion}" method="post" style="display: inline;">
+                <input type="hidden" name="matricula" th:value="${embarcacion.matricula}" />
+                <input type="submit" value="Eliminar embarcación" onclick="return confirm('¿Eliminar esta embarcación?');" />
+            </form>
+            <br><br>
+        </div>
+    </div>
+
+    <div th:if="${embarcaciones == null or embarcaciones.isEmpty()}">
+        <p>No hay embarcaciones disponibles.</p>
+    </div>
+
+    <br>
+    <a href="/">Volver al inicio</a>
+</body>
+</html>
