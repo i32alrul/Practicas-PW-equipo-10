@@ -2,72 +2,70 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Ampliar Inscripción a Familiar</title>
-    <link rel="stylesheet" href="styles.css"> <!-- Tu CSS externo -->
+    <title>Ampliar Inscripción</title>
+    <link rel="stylesheet" href="/styles.css"> <!-- CSS externo -->
 </head>
 <body>
-    <h1>Ampliar Inscripción de Socio</h1>
+    <h1>Ampliar Inscripción</h1>
 
-    <!-- Información del titular -->
+    <div th:if="${mensaje}">
+        <p th:text="${mensaje}" style="color: green;"></p>
+    </div>
+
+    <!-- Información de la inscripción -->
     <div>
-        <h2>Socio titular</h2>
-        <p><strong>DNI:</strong> <span th:text="${inscripcion.dni}"></span></p>
+        <p><strong>ID de la inscripción:</strong> <span th:text="${inscripcion.id}"></span></p>
+        <p><strong>DNI del titular:</strong> <span th:text="${inscripcion.dni}"></span></p>
         <p><strong>Tipo de inscripción:</strong> <span th:text="${inscripcion.tipo}"></span></p>
-        <p><strong>Cuota actual:</strong> <span th:text="${inscripcion.cuota}"></span></p>
+        <p><strong>Cuota actual:</strong> <span th:text="${inscripcion.cuota}"></span> €</p>
     </div>
 
-    <hr>
+    <!-- Lista de familiares añadidos -->
+    <h3>Familiares asociados</h3>
+    <table border="1" th:if="${#lists.isEmpty(inscripcion.familiares) == false}">
+        <thead>
+            <tr>
+                <th>DNI</th>
+                <th>Nombre</th>
+                <th>Apellidos</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="familiar : ${inscripcion.familiares}">
+                <td th:text="${familiar.dni}"></td>
+                <td th:text="${familiar.nombre}"></td>
+                <td th:text="${familiar.apellidos}"></td>
+            </tr>
+        </tbody>
+    </table>
 
-    <!-- Familiares existentes -->
-    <div>
-        <h2>Familiares añadidos</h2>
-        <ul>
-            <li th:each="familiar : ${inscripcion.familiares}">
-                <span th:text="${familiar.nombre} + ' ' + ${familiar.apellidos} + ' (DNI: ' + ${familiar.dni} + ')'"></span>
-            </li>
-            <li th:if="${#lists.isEmpty(inscripcion.familiares)}">No hay familiares añadidos.</li>
-        </ul>
-    </div>
-
-    <hr>
+    <p th:if="${#lists.isEmpty(inscripcion.familiares)}">No hay familiares añadidos aún.</p>
 
     <!-- Formulario para añadir familiar -->
-    <div>
-        <h2>Añadir nuevo familiar</h2>
-        <form th:action="@{/ampliarInscripcion/{id}(id=${inscripcion.id})}" 
-              th:object="${nuevoFamiliar}" 
-              method="post">
-            <div>
-                <label for="dni">DNI:</label>
-                <input type="text" id="dni" th:field="*{dni}" required />
-            </div>
-            <div>
-                <label for="nombre">Nombre:</label>
-                <input type="text" id="nombre" th:field="*{nombre}" required />
-            </div>
-            <div>
-                <label for="apellidos">Apellidos:</label>
-                <input type="text" id="apellidos" th:field="*{apellidos}" required />
-            </div>
-            <div>
-                <label for="direccion">Dirección:</label>
-                <input type="text" id="direccion" th:field="*{direccion}" />
-            </div>
-            <div>
-                <label for="fechaNacimiento">Fecha de nacimiento:</label>
-                <input type="date" id="fechaNacimiento" th:field="*{fechaNacimiento}" />
-            </div>
+    <h3>Añadir un nuevo familiar</h3>
+    <form th:action="@{'/ampliarInscripcion/' + ${inscripcion.id}}" th:object="${nuevoFamiliar}" method="post">
+        <div>
+            <label for="dni">DNI:</label>
+            <input type="text" id="dni" th:field="*{dni}" required />
+        </div>
+
+        <div>
+            <label for="nombre">Nombre:</label>
+            <input type="text" id="nombre" th:field="*{nombre}" required />
+        </div>
+
+        <div>
+            <label for="apellidos">Apellidos:</label>
+            <input type="text" id="apellidos" th:field="*{apellidos}" required />
+        </div>
+
+        <div>
             <button type="submit">Añadir Familiar</button>
-        </form>
+        </div>
+    </form>
+
+    <div class="acciones">
+        <a href="/home">Volver al inicio</a>
     </div>
-
-    <!-- Mensaje de confirmación o error -->
-    <div th:if="${mensaje}">
-        <p th:text="${mensaje}"></p>
-    </div>
-
-    <hr>
-
-    <a href="/verInscripciones">Volver al listado de inscripciones</a>
 </body>
 </html>
