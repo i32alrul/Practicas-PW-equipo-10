@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Asignar Patrón</title>
+</head>
+<body>
+    <h2>Asignar patrón a embarcación</h2>
+
+    <div th:if="${mensaje}" style="color: red;">
+        <p th:text="${mensaje}"></p>
+    </div>
+
+    <div th:if="${embarcacionSeleccionada != null}">
+        <h3>Embarcación seleccionada:</h3>
+        <p><strong th:text="${embarcacionSeleccionada.nombre}">Nombre</strong></p>
+        <p>Matrícula: <span th:text="${embarcacionSeleccionada.matricula}">Matrícula</span></p>
+        <p>Tipo: <span th:text="${embarcacionSeleccionada.tipo}">Tipo</span></p>
+        <br>
+    </div>
+
+    <div th:if="${patrones != null and !patrones.isEmpty()}">
+        <h3>Selecciona un patrón:</h3>
+        <div th:each="patron : ${patrones}">
+            <p>
+                <strong th:text="${patron.nombre + ' ' + patron.apellidos}">Nombre Patrón</strong> 
+                (DNI: <span th:text="${patron.dni}">DNI</span>)
+                - Título válido hasta: <span th:text="${patron.expiracionTituloPatron}">Fecha</span>
+            </p>
+            <form th:action="@{/procesarAsignacion}" method="post" style="display: inline;">
+                <input type="hidden" name="embarcacionMatricula" th:value="${embarcacionSeleccionada.matricula}">
+                <input type="hidden" name="patronDni" th:value="${patron.dni}">
+                <input type="submit" value="Asignar este patrón">
+            </form>
+            <br><br>
+        </div>
+    </div>
+
+    <div th:if="${patrones == null or patrones.isEmpty()}">
+        <p>No hay patrones disponibles.</p>
+    </div>
+
+    <br>
+    <a href="/asignarPatronEmbarcacion">Volver a seleccionar embarcación</a><br>
+    <a href="/">Volver al inicio</a>
+</body>
+</html>

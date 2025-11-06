@@ -34,6 +34,7 @@ public class SocioRepository extends AbstractRepository {
                             rs.getString("direccion"),
                             rs.getDate("fechaNacimiento").toLocalDate(),
                             rs.getDate("fechaInscripcion").toLocalDate(),
+                            rs.getInt("idInscripcion"),
                             rs.getString("tipo_patron_embarcacion")
                         );
                     }
@@ -61,6 +62,7 @@ public class SocioRepository extends AbstractRepository {
                     socio.getDireccion(),
                     socio.getFechaNacimiento(),
                     socio.getFechaInscripcion(),
+                    socio.getIdInscripcion(),
                     socio.getTipo_patron_embarcacion()
                 );
                 System.out.println("Query a ejecutar: " + query);
@@ -71,6 +73,7 @@ public class SocioRepository extends AbstractRepository {
                     socio.getDireccion() + ", " +
                     socio.getFechaNacimiento() + ", " +
                     socio.getFechaInscripcion() + ", " +
+                    socio.getIdInscripcion() + ", " +
                     socio.getTipo_patron_embarcacion()
                 );
                 return result > 0;
@@ -95,6 +98,7 @@ public class SocioRepository extends AbstractRepository {
                     socio.getFechaNacimiento(),
                     socio.getFechaInscripcion(),
                     socio.getTipo_patron_embarcacion(),
+                    socio.getIdInscripcion(),
                     socio.getDni()
                 );
                 return result > 0;
@@ -143,6 +147,7 @@ public class SocioRepository extends AbstractRepository {
                         rs.getString("direccion"),
                         rs.getDate("fechaNacimiento").toLocalDate(),
                         rs.getDate("fechaInscripcion").toLocalDate(),
+                        rs.getInt("idInscripcion"),
                         rs.getString("tipo_patron_embarcacion")
                     );
                 }

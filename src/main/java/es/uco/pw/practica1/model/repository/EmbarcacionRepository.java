@@ -20,9 +20,7 @@ public class EmbarcacionRepository extends AbstractRepository {
         setSQLQueriesFileName("db/sql.properties");
     }
 
-    /** 
-     * 📋 Obtiene todas las embarcaciones registradas 
-     */
+    // Obtiene todas las embarcaciones registradas
     public List<Embarcacion> obtenerEmbarcaciones() {
         try {
             String query = sqlQueries.getProperty("listar-embarcaciones");
@@ -38,9 +36,7 @@ public class EmbarcacionRepository extends AbstractRepository {
         }
     }
 
-    /** 
-     * ➕ Inserta una nueva embarcación en la base de datos 
-     */
+    // Inserta una nueva embarcación en la base de datos
     public boolean addEmbarcacion(Embarcacion embarcacion) {
         try {
             String query = sqlQueries.getProperty("insert-embarcacion");
@@ -64,9 +60,7 @@ public class EmbarcacionRepository extends AbstractRepository {
         }
     }
 
-    /**
-     * 🔍 Busca embarcaciones disponibles (no alquiladas actualmente)
-     */
+    // Busca embarcaciones disponibles (no alquiladas actualmente)
     public List<Embarcacion> buscarDisponibles() {
         try {
             // puedes agregar esta query en sql.properties
@@ -85,9 +79,7 @@ public class EmbarcacionRepository extends AbstractRepository {
         }
     }
 
-    /**
-     * 🔎 Busca embarcaciones por tipo
-     */
+//Busca embarcaciones por tipo
     public List<Embarcacion> buscarPorTipo(String tipo) {
         try {
             String query = sqlQueries.getProperty("buscar-embarcaciones-por-tipo");
@@ -104,9 +96,91 @@ public class EmbarcacionRepository extends AbstractRepository {
         }
     }
 
+    //asigna un patrón a una embarcación
+    public boolean asignarPatron(String matricula, String patronDni) {
+        try {
+            String query = sqlQueries.getProperty("asignar-patron-embarcacion");
+
+            // Fallback en caso de que no esté definida en el archivo
+            if (query == null) {
+                query = "UPDATE embarcacion SET patron = ? WHERE matricula = ?";
+            }
+
+            int result = jdbcTemplate.update(query, patronDni, matricula);
+            return result > 0;
+
+        } catch (DataAccessException exception) {
+            System.err.println("Unable to assign patron to embarcacion: " + exception.getMessage());
+            throw new RuntimeException("Error assigning patron to embarcacion", exception);
+        }
+    }
+
     /**
-     * 🧩 Mapper interno para convertir filas del ResultSet a objetos Embarcacion
+     * ❌ Elimina una embarcación de la base de datos
      */
+    public boolean eliminarEmbarcacion(String matricula) {
+        try {
+            String query = sqlQueries.getProperty("delete-embarcacion");
+
+            // Fallback en caso de que no esté definida en el archivo
+            if (query == null) {
+                query = "DELETE FROM embarcacion WHERE matricula = ?";
+            }
+
+            int result = jdbcTemplate.update(query, matricula);
+            return result > 0;
+
+        } catch (DataAccessException exception) {
+            System.err.println("Unable to delete embarcacion: " + exception.getMessage());
+            throw new RuntimeException("Error deleting embarcacion", exception);
+        }
+    }
+
+    /**
+     * 🔍 Verifica si una embarcación está alquilada actualmente
+     */
+    public boolean estaAlquilada(String matricula) {
+        try {
+            String query = sqlQueries.getProperty("verificar-embarcacion-alquilada");
+
+            // Fallback en caso de que no esté definida en el archivo
+            if (query == null) {
+                query = "SELECT COUNT(*) FROM alquiler WHERE matriculaEmbarcacion = ?";
+            }
+
+            Integer count = jdbcTemplate.queryForObject(query, Integer.class, matricula);
+            return count != null && count > 0;
+
+        } catch (DataAccessException exception) {
+            System.err.println("Unable to check if embarcacion is rented: " + exception.getMessage());
+            throw new RuntimeException("Error checking rental status", exception);
+        }
+    }
+
+    /**
+     * 📅 Verifica si una embarcación tiene reservas activas
+     */
+    public boolean tieneReservas(String matricula) {
+        try {
+            String query = sqlQueries.getProperty("verificar-embarcacion-reservas");
+
+            // Fallback en caso de que no esté definida en el archivo  
+            if (query == null) {
+                // Nota: Ajustar esta query según el esquema real de tu tabla reservas
+                query = "SELECT COUNT(*) FROM reserva WHERE embarcacion_matricula = ?";
+            }
+
+            Integer count = jdbcTemplate.queryForObject(query, Integer.class, matricula);
+            return count != null && count > 0;
+
+        } catch (DataAccessException exception) {
+            System.err.println("Unable to check if embarcacion has reservations: " + exception.getMessage());
+            // Si hay error en la query de reservas, asumir que no tiene para no bloquear
+            return false;
+        }
+    }
+
+    //mapper interno para convertir filas del ResultSet a objetos Embarcacion
     private static class EmbarcacionRowMapper implements RowMapper<Embarcacion> {
         @Override
         public Embarcacion mapRow(ResultSet rs, int rowNum) throws SQLException {

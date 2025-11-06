@@ -30,7 +30,8 @@ public class InscripcionRepository extends AbstractRepository {
                         return new Inscripcion(
                             TipoInscripcion.valueOf(rs.getString("tipo")),
                             rs.getString("dni"),
-                            rs.getInt("id")
+                            rs.getInt("id"),
+                            rs.getDouble("cuota")
                         );
                     }
                 });
@@ -52,7 +53,9 @@ public class InscripcionRepository extends AbstractRepository {
                 int result = jdbcTemplate.update(query,
                     inscripcion.getId(),
                     inscripcion.getDni(),
-                    inscripcion.getTipo().name()
+                    inscripcion.getTipo().name(),
+                    inscripcion.getCuota()
+
                 );
                 return result > 0;
             } else {
@@ -77,7 +80,7 @@ public class InscripcionRepository extends AbstractRepository {
                         inscripcion.setId(rs.getInt("id"));
                         inscripcion.setDni(rs.getString("dni"));
                         inscripcion.setTipo(TipoInscripcion.valueOf(rs.getString("tipo")));
-
+                        inscripcion.setCuota(rs.getDouble("cuota"));
                         return inscripcion;
                     }
                 );
@@ -99,7 +102,8 @@ public class InscripcionRepository extends AbstractRepository {
                     query,
                     inscripcion.getDni(),
                     inscripcion.getTipo().name(),
-                    inscripcion.getId() // suponiendo que se actualiza por id
+                    inscripcion.getId(), // suponiendo que se actualiza por id
+                    inscripcion.getCuota()
                 );
                 return result > 0;
             } else {
@@ -111,6 +115,17 @@ public class InscripcionRepository extends AbstractRepository {
             throw new RuntimeException("Error updating inscripcion", exception);
         }
     }
+
+    public int obtenerMaxId() {
+        try {
+            String query = "SELECT COALESCE(MAX(id), 0) FROM inscripcion";
+            return jdbcTemplate.queryForObject(query, Integer.class);
+        } catch (DataAccessException e) {
+            System.err.println("Error al obtener el máximo ID: " + e.getMessage());
+            return 0; // Si no hay registros aún
+        }
+    }
+
 
 
 }

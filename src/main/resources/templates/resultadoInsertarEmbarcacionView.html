@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Resultado - Registrar Embarcación</title>
+</head>
+<body>
+    <h2>Resultado del registro de embarcación</h2>
+
+    <div>
+        <h3 th:text="${mensaje}">Mensaje del resultado</h3>
+    </div>
+
+    <div th:if="${embarcacion != null}">
+        <h4>Datos de la embarcación:</h4>
+        <p><strong>Matrícula:</strong> <span th:text="${embarcacion.matricula}">Matrícula</span></p>
+        <p><strong>Nombre:</strong> <span th:text="${embarcacion.nombre}">Nombre</span></p>
+        <p><strong>Tipo:</strong> <span th:text="${embarcacion.tipo}">Tipo</span></p>
+        <p><strong>Dimensiones:</strong> <span th:text="${embarcacion.dimensiones}">Dimensiones</span> metros</p>
+        <p><strong>Número de plazas:</strong> <span th:text="${embarcacion.numPlazas}">Plazas</span></p>
+        <p><strong>Patrón:</strong> <span th:text="${embarcacion.patron ?: 'No asignado'}">Patrón</span></p>
+    </div>
+
+    <br>
+    <a href="/insertarEmbarcacion">Registrar otra embarcación</a>
+    <br><br>
+    <a href="/">Volver al inicio</a>
+</body>
+</html>

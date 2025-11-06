@@ -23,6 +23,7 @@
         <p><strong>Fecha de nacimiento:</strong> <span th:text="${socio.fechaNacimiento}"></span></p>
         <p><strong>Tipo patrón embarcación:</strong> <span th:text="${socio.tipo_patron_embarcacion}"></span></p>
         <p><strong>Fecha de inscripción:</strong> <span th:text="${socio.fechaInscripcion}"></span></p>
+        <p><strong>ID de inscripción:</strong> <span th:text="${socio.idInscripcion}"></span></p>
     </div>
 
     <hr>
@@ -31,6 +32,11 @@
     <div class="acciones">
         <a href="/insertarSocio">Volver al formulario</a>
         <a href="/obtenerSocios">Ver todos los socios</a>
+        <a href="/verInscripciones">Ver todas las inscripciones</a>
+        <a href="/ampliarInscripcion/{id}">Ampliar inscripcion</a>
+        
     </div>
 </body>
 </html>
+
+

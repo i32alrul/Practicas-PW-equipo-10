@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Resultado Asignación</title>
+</head>
+<body>
+    <h2>Resultado de la asignación</h2>
+
+    <div th:if="${exito}">
+        <p style="color: green;"><strong>¡Éxito!</strong></p>
+        <p th:text="${mensaje}">Mensaje de éxito</p>
+    </div>
+
+    <div th:if="${!exito}">
+        <p style="color: red;"><strong>Error:</strong></p>
+        <p th:text="${mensaje}">Mensaje de error</p>
+    </div>
+
+    <br>
+    <a href="/asignarPatronEmbarcacion">Realizar otra asignación</a><br>
+    <a href="/verEmbarcaciones">Ver todas las embarcaciones</a><br>
+    <a href="/">Volver al inicio</a>
+</body>
+</html>
