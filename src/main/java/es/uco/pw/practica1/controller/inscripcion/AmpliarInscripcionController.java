@@ -1,7 +1,6 @@
 package es.uco.pw.practica1.controller.inscripcion;
 
 import java.util.ArrayList;
-
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -27,14 +26,42 @@ public class AmpliarInscripcionController {
         this.socioRepository = socioRepository;
     }
 
-    // Mostrar formulario para ampliar inscripción
+    //  Mostrar formulario inicial (desde el menú principal)
+    @GetMapping("/ampliarInscripcion")
+    public ModelAndView mostrarFormularioInicial() {
+        ModelAndView model = new ModelAndView("ampliarInscripcionView");
+        model.addObject("inscripcion", null);
+        model.addObject("nuevoFamiliar", new Socio());
+        model.addObject("mensaje", "Introduce el ID de la inscripción que deseas ampliar.");
+        return model;
+    }
+
+    //  Buscar inscripción por ID (se usa desde el formulario)
+    @PostMapping("/buscarInscripcion")
+    public ModelAndView buscarInscripcionPorId(@ModelAttribute("id") int id) {
+        ModelAndView model = new ModelAndView("ampliarInscripcionView");
+        Inscripcion inscripcion = inscripcionRepository.getInscripcionById(id);
+
+        if (inscripcion == null) {
+            model.addObject("mensaje", "No se encontró ninguna inscripción con el ID: " + id);
+            return model;
+        }
+
+        model.addObject("inscripcion", inscripcion);
+        model.addObject("nuevoFamiliar", new Socio());
+        model.addObject("numAdultos", inscripcion.getNumAdultos());
+        model.addObject("numMenores", inscripcion.getNumMenores());
+
+        return model;
+    }
+
+    // Mostrar formulario de ampliación (cuando ya se tiene el ID)
     @GetMapping("/ampliarInscripcion/{id}")
     public ModelAndView mostrarFormulario(@PathVariable("id") int id) {
         ModelAndView model = new ModelAndView("ampliarInscripcionView");
         Inscripcion inscripcion = inscripcionRepository.getInscripcionById(id);
 
         if (inscripcion == null) {
-            model.setViewName("resultado");
             model.addObject("mensaje", "Error: Inscripción no encontrada.");
             return model;
         }
@@ -45,49 +72,50 @@ public class AmpliarInscripcionController {
 
         model.addObject("inscripcion", inscripcion);
         model.addObject("nuevoFamiliar", new Socio());
+        model.addObject("numAdultos", inscripcion.getNumAdultos());
+        model.addObject("numMenores", inscripcion.getNumMenores());
+
         return model;
     }
 
     // Procesar el formulario y añadir un familiar
-    @PostMapping("/ampliarInscripcion/{id}")
-    public ModelAndView addFamiliar(@PathVariable("id") int id,
-                                     @ModelAttribute("nuevoFamiliar") Socio nuevoFamiliar) {
-        ModelAndView model = new ModelAndView("ampliarInscripcionView");
-        Inscripcion inscripcion = inscripcionRepository.getInscripcionById(id);
+   @PostMapping("/ampliarInscripcion/{id}")
+public ModelAndView addFamiliar(@PathVariable("id") int id,
+                                 @ModelAttribute("nuevoFamiliar") Socio nuevoFamiliar) {
+    ModelAndView model = new ModelAndView("ampliarInscripcionView");
+    Inscripcion inscripcion = inscripcionRepository.getInscripcionById(id);
 
-        if (inscripcion == null) {
-            model.setViewName("ampliarInscripcionView");
-            model.addObject("mensaje", "Error: Inscripción no encontrada.");
-            return model;
-        }
-
-        // Cambiar tipo de inscripción a familiar si era individual
-        if (inscripcion.getTipo() == TipoInscripcion.INDIVIDUAL) {
-            inscripcion.setTipo(TipoInscripcion.FAMILIAR);
-        }
-
-        // Guardar el nuevo socio (familiar)
-        socioRepository.addSocio(nuevoFamiliar);
-
-        // Vincular familiar a la inscripción
-        if (inscripcion.getFamiliares() == null) {
-            inscripcion.setFamiliares(new ArrayList<>());
-        }
-        inscripcion.getFamiliares().add(nuevoFamiliar);
-
-        // Actualizar cuota total: ejemplo simple, 1.5 veces la base por cada familiar adicional
-        double cuotaBase = 100; // puedes obtenerla desde la inscripción o repositorio
-        int numeroMiembros = 1 + inscripcion.getFamiliares().size(); // titular + familiares
-        inscripcion.setCuota(cuotaBase * numeroMiembros);
-
-        // Guardar cambios en la base de datos
-        inscripcionRepository.updateInscripcion(inscripcion);
-
-        // Preparar datos para la vista
-        model.addObject("inscripcion", inscripcion);
-        model.addObject("nuevoFamiliar", new Socio());
-        model.addObject("mensaje", "Familiar añadido correctamente. Cuota actualizada a: " + inscripcion.getCuota());
-
+    if (inscripcion == null) {
+        model.addObject("mensaje", "Error: Inscripción no encontrada.");
         return model;
     }
+
+    // Cambiar tipo de inscripción a familiar si era individual
+    if (inscripcion.getTipo() == TipoInscripcion.INDIVIDUAL) {
+        inscripcion.setTipo(TipoInscripcion.FAMILIAR);
+    }
+
+    // Asociar el familiar a la inscripción y guardarlo
+    nuevoFamiliar.setIdInscripcion(id);
+    socioRepository.addSocio(nuevoFamiliar);
+
+    //  Recargar todos los familiares actuales desde la BD
+    inscripcion.setFamiliares(socioRepository.getSociosByInscripcionId(id));
+
+    //  Recalcular cuota con la lista completa
+    inscripcion.recalcularCuota();
+
+    // Guardar cambios de cuota en la BD
+    inscripcionRepository.updateInscripcion(inscripcion);
+
+    // Preparar datos para la vista
+    model.addObject("inscripcion", inscripcion);
+    model.addObject("nuevoFamiliar", new Socio());
+    model.addObject("numAdultos", inscripcion.getNumAdultos());
+    model.addObject("numMenores", inscripcion.getNumMenores());
+    model.addObject("mensaje",
+        String.format("Familiar añadido correctamente. Cuota actualizada a: %.1f €", inscripcion.getCuota())
+    );
+    return model;
+}
 }

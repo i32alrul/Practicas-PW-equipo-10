@@ -124,7 +124,7 @@ public class SocioRepository extends AbstractRepository {
                 return false;
             }
         } catch (DataAccessException exception) {
-            System.err.println("Unable to delete socio: " + exception.getMessage());
+            System.err.println("Unable so delete socio: " + exception.getMessage());
             throw new RuntimeException("Error deleting socio", exception);
         }
     }
@@ -158,6 +158,36 @@ public class SocioRepository extends AbstractRepository {
         } catch (DataAccessException exception) {
             System.err.println("Unable to retrieve socio by DNI: " + exception.getMessage());
             throw new RuntimeException("Error accessing socio data", exception);
+        }
+    }
+     /**
+     * Obtiene la lista de socios asociados a una inscripción específica.
+     * @param idInscripcion Identificador de la inscripción.
+     * @return Lista de socios que tienen ese idInscripcion.
+     */
+    public List<Socio> getSociosByInscripcionId(int idInscripcion) {
+        try {
+            String query = "SELECT dni, nombre, apellidos, direccion, fechaNacimiento, fechaInscripcion, idInscripcion, tipo_patron_embarcacion FROM socio WHERE idInscripcion = ?";
+
+            return jdbcTemplate.query(query, new Object[]{idInscripcion}, new RowMapper<Socio>() {
+                @Override
+                public Socio mapRow(ResultSet rs, int rowNum) throws SQLException {
+                    return new Socio(
+                        rs.getString("dni"),
+                        rs.getString("nombre"),
+                        rs.getString("apellidos"),
+                        rs.getString("direccion"),
+                        rs.getDate("fechaNacimiento").toLocalDate(),
+                        rs.getDate("fechaInscripcion").toLocalDate(),
+                        rs.getInt("idInscripcion"),
+                        rs.getString("tipo_patron_embarcacion")
+                    );
+                }
+            });
+
+        } catch (DataAccessException e) {
+            System.err.println("❌ Error obteniendo socios por idInscripcion: " + e.getMessage());
+            return java.util.Collections.emptyList();
         }
     }
 
