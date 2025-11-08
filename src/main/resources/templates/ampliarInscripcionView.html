@@ -8,64 +8,93 @@
 <body>
     <h1>Ampliar Inscripción</h1>
 
+    <!-- Mensajes -->
     <div th:if="${mensaje}">
         <p th:text="${mensaje}" style="color: green;"></p>
     </div>
 
-    <!-- Información de la inscripción -->
-    <div>
-        <p><strong>ID de la inscripción:</strong> <span th:text="${inscripcion.id}"></span></p>
-        <p><strong>DNI del titular:</strong> <span th:text="${inscripcion.dni}"></span></p>
-        <p><strong>Tipo de inscripción:</strong> <span th:text="${inscripcion.tipo}"></span></p>
-        <p><strong>Cuota actual:</strong> <span th:text="${inscripcion.cuota}"></span> €</p>
-    </div>
-
-    <!-- Lista de familiares añadidos -->
-    <h3>Familiares asociados</h3>
-    <table border="1" th:if="${#lists.isEmpty(inscripcion.familiares) == false}">
-        <thead>
-            <tr>
-                <th>DNI</th>
-                <th>Nombre</th>
-                <th>Apellidos</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr th:each="familiar : ${inscripcion.familiares}">
-                <td th:text="${familiar.dni}"></td>
-                <td th:text="${familiar.nombre}"></td>
-                <td th:text="${familiar.apellidos}"></td>
-            </tr>
-        </tbody>
-    </table>
-
-    <p th:if="${#lists.isEmpty(inscripcion.familiares)}">No hay familiares añadidos aún.</p>
-
-    <!-- Formulario para añadir familiar -->
-    <h3>Añadir un nuevo familiar</h3>
-    <form th:action="@{'/ampliarInscripcion/' + ${inscripcion.id}}" th:object="${nuevoFamiliar}" method="post">
-        <div>
-            <label for="dni">DNI:</label>
-            <input type="text" id="dni" th:field="*{dni}" required />
-        </div>
-
-        <div>
-            <label for="nombre">Nombre:</label>
-            <input type="text" id="nombre" th:field="*{nombre}" required />
-        </div>
-
-        <div>
-            <label for="apellidos">Apellidos:</label>
-            <input type="text" id="apellidos" th:field="*{apellidos}" required />
-        </div>
-
-        <div>
-            <button type="submit">Añadir Familiar</button>
-        </div>
+    <!-- 🔍 Formulario para buscar inscripción -->
+    <h3>Buscar inscripción por ID</h3>
+    <form action="/buscarInscripcion" method="post">
+        <label for="id">ID de inscripción:</label>
+        <input type="number" id="id" name="id" required />
+        <button type="submit">Buscar</button>
     </form>
 
-    <div class="acciones">
-        <a href="/home">Volver al inicio</a>
+    <hr>
+
+    <!-- 🔽 Mostrar información de inscripción solo si existe -->
+    <div th:if="${inscripcion != null}">
+        <!-- Información de la inscripción -->
+        <div>
+            <p><strong>ID de la inscripción:</strong> <span th:text="${inscripcion.id}"></span></p>
+            <p><strong>DNI del titular:</strong> <span th:text="${inscripcion.dni}"></span></p>
+            <p><strong>Tipo de inscripción:</strong> <span th:text="${inscripcion.tipo}"></span></p>
+            <p><strong>Cuota actual:</strong> <span th:text="${inscripcion.cuota}"></span> €</p>
+
+            <!-- 🧾 Resumen de adultos y menores -->
+            <div style="margin-top:10px; border:1px solid #ccc; padding:10px; border-radius:8px; background:#f8f8f8; width:fit-content;">
+                <p>👨‍🦱 <strong>Adultos:</strong> <span th:text="${numAdultos}"></span></p>
+                <p>🧒 <strong>Menores:</strong> <span th:text="${numMenores}"></span></p>
+            </div>
+        </div>
+
+        <!-- Lista de familiares añadidos -->
+        <h3>Familiares asociados</h3>
+        <table border="1" th:if="${#lists.isEmpty(inscripcion.familiares) == false}">
+            <thead>
+                <tr>
+                    <th>DNI</th>
+                    <th>Nombre</th>
+                    <th>Apellidos</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="familiar : ${inscripcion.familiares}">
+                    <td th:text="${familiar.dni}"></td>
+                    <td th:text="${familiar.nombre}"></td>
+                    <td th:text="${familiar.apellidos}"></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <p th:if="${#lists.isEmpty(inscripcion.familiares)}">No hay familiares añadidos aún.</p>
+
+        <!-- Formulario para añadir familiar -->
+        <h3>Añadir un nuevo familiar</h3>
+        <form th:action="@{'/ampliarInscripcion/' + ${inscripcion.id}}" 
+              th:object="${nuevoFamiliar}" method="post">
+
+            <div>
+                <label for="dni">DNI:</label>
+                <input type="text" id="dni" th:field="*{dni}" required />
+            </div>
+
+            <div>
+                <label for="nombre">Nombre:</label>
+                <input type="text" id="nombre" th:field="*{nombre}" required />
+            </div>
+
+            <div>
+                <label for="apellidos">Apellidos:</label>
+                <input type="text" id="apellidos" th:field="*{apellidos}" required />
+            </div>
+
+            <div>
+                <label for="fechaNacimiento">Fecha de nacimiento:</label>
+                <input type="date" id="fechaNacimiento" th:field="*{fechaNacimiento}" required />
+            </div>
+
+            <div>
+                <button type="submit">Añadir Familiar</button>
+            </div>
+        </form>
+
+        <hr>
+
+        <div class="acciones">
+            <a href="/home">Volver al inicio</a>
+        </div>
     </div>
 </body>
 </html>

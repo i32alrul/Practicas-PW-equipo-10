@@ -45,24 +45,30 @@ public class PatronRepository extends AbstractRepository {
         }
     }
 
-    public boolean addPatron(Patron patron){
-        try{
-            String query = sqlQueries.getProperty("insert-patron");
-            if(query != null){
-                int result = jdbcTemplate.update(query, 
-                    patron.getNombre(),
-                    patron.getApellidos(),
-                    patron.getDni(),
-                    patron.getFechanacimiento(),
-                    patron.getExpiracionTituloPatron());
-                return result > 0;
-            }
-            else
-                return false;
-        } catch(DataAccessException exception){
-            System.err.println("Unable to insert patron in the database: " + exception.getMessage());
-            throw new RuntimeException("Error inserting patron", exception);
+   public boolean addPatron(Patron patron) {
+    try {
+        String query = sqlQueries.getProperty("insert-patron");
+        System.out.println("🧩 Insertando patrón: " + patron.getDni() + " con query = " + query);
+
+        if (query != null) {
+            int result = jdbcTemplate.update(query,
+                patron.getDni(),
+                patron.getNombre(),
+                patron.getApellidos(),
+                patron.getFechanacimiento(),
+                patron.getExpiracionTituloPatron()
+            );
+
+            System.out.println("sPatrón insertado correctamente, filas afectadas: " + result);
+            return result > 0;
+        } else {
+            System.err.println(" Query 'insert-patron' no encontrada en sql.properties");
+            return false;
         }
+    } catch (DataAccessException e) {
+        System.err.println(" Error insertando patrón: " + e.getMessage());
+        return false;
     }
+}
 
 }
