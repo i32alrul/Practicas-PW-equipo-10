@@ -17,10 +17,15 @@ import es.uco.pw.practica1.model.repository.PatronRepository;
 
 @Controller
 public class AsignarPatronEmbarcacionController {
-
     private final EmbarcacionRepository embarcacionRepository;
     private final PatronRepository patronRepository;
 
+    /**
+     * Construye el controlador con los repositorios necesarios.
+     *
+     * @param embarcacionRepository Repositorio para acceder a embarcaciones.
+     * @param patronRepository      Repositorio para acceder a patrones.
+     */
     public AsignarPatronEmbarcacionController(EmbarcacionRepository embarcacionRepository, PatronRepository patronRepository) {
         this.embarcacionRepository = embarcacionRepository;
         this.patronRepository = patronRepository;
@@ -29,44 +34,67 @@ public class AsignarPatronEmbarcacionController {
         this.patronRepository.setSQLQueriesFileName(sqlQueriesFileName);
     }
 
+    /**
+     * Muestra la vista con la lista de embarcaciones disponibles para
+     * seleccionar y asignar un patrón.
+     *
+     * @return ModelAndView con la vista "seleccionarEmbarcacionView" y la
+     *         lista de embarcaciones bajo la clave "embarcaciones".
+     */
     @GetMapping("/asignarPatronEmbarcacion")
     public ModelAndView mostrarEmbarcaciones() {
-        ModelAndView mv = new ModelAndView("seleccionarEmbarcacionView");
+        ModelAndView modelAndView = new ModelAndView("seleccionarEmbarcacionView");
         try {
             List<Embarcacion> embarcaciones = embarcacionRepository.obtenerEmbarcaciones();
-            mv.addObject("embarcaciones", embarcaciones);
-            return mv;
+            modelAndView.addObject("embarcaciones", embarcaciones);
+            return modelAndView;
         } catch (Exception e) {
-            mv.addObject("mensaje", "Error al cargar las embarcaciones: " + e.getMessage());
-            return mv;
+            modelAndView.addObject("mensaje", "Error al cargar las embarcaciones: " + e.getMessage());
+            return modelAndView;
         }
     }
 
+    /**
+     * Al recibir la matrícula seleccionada, muestra la lista de patrones
+     * disponibles y la embarcación seleccionada.
+     *
+     * @param embarcacionMatricula Matrícula de la embarcación seleccionada.
+     * @return ModelAndView con la vista "asignarPatronEmbarcacionView" y los
+     *         objetos necesarios: "embarcacionSeleccionada" y "patrones".
+     */
     @PostMapping("/seleccionarEmbarcacion")
     public ModelAndView mostrarPatrones(@RequestParam("embarcacionMatricula") String embarcacionMatricula) {
-        ModelAndView mv = new ModelAndView("asignarPatronEmbarcacionView");
+        ModelAndView modelAndView = new ModelAndView("asignarPatronEmbarcacionView");
         try {
-            
             List<Embarcacion> embarcaciones = embarcacionRepository.obtenerEmbarcaciones();
             Embarcacion embarcacionSeleccionada = embarcaciones.stream()
                 .filter(e -> e.getMatricula().equals(embarcacionMatricula))
                 .findFirst()
                 .orElse(null);
-            
+
             List<Patron> patrones = patronRepository.obtenerPatrones();
 
-            mv.addObject("embarcacionSeleccionada", embarcacionSeleccionada);
-            mv.addObject("patrones", patrones);
-            return mv;
+            modelAndView.addObject("embarcacionSeleccionada", embarcacionSeleccionada);
+            modelAndView.addObject("patrones", patrones);
+            return modelAndView;
         } catch (Exception e) {
-            mv.addObject("mensaje", "Error al cargar los patrones: " + e.getMessage());
-            return mv;
+            modelAndView.addObject("mensaje", "Error al cargar los patrones: " + e.getMessage());
+            return modelAndView;
         }
     }
 
+    /**
+     * Procesa la asignación de un patrón a una embarcación.
+     * Valida que ambos existan y persiste la asignación en la base de datos.
+     *
+     * @param embarcacionMatricula Matrícula de la embarcación a asignar.
+     * @param patronDni            DNI del patrón a asignar.
+     * @return ModelAndView con la vista "resultadoAsignacionView" y claves:
+     *         "mensaje" y "exito" (boolean).
+     */
     @PostMapping("/procesarAsignacion")
     public ModelAndView procesarAsignacion(@RequestParam("embarcacionMatricula") String embarcacionMatricula, @RequestParam("patronDni") String patronDni) {
-        ModelAndView mv = new ModelAndView("resultadoAsignacionView");
+        ModelAndView modelAndView = new ModelAndView("resultadoAsignacionView");
         try {
             // Buscar la embarcación por matrícula
             List<Embarcacion> embarcaciones = embarcacionRepository.obtenerEmbarcaciones();
@@ -87,24 +115,24 @@ public class AsignarPatronEmbarcacionController {
                 boolean asignacionExitosa = embarcacionRepository.asignarPatron(embarcacionMatricula, patronDni);
                 
                 if (asignacionExitosa) {
-                    mv.addObject("mensaje", "Patrón " + patron.getNombre() + " " + patron.getApellidos() + 
+                    modelAndView.addObject("mensaje", "Patrón " + patron.getNombre() + " " + patron.getApellidos() + 
                                " (DNI: " + patronDni + ") asignado correctamente a la embarcación " + 
                                embarcacion.getNombre() + " (Matrícula: " + embarcacionMatricula + ")");
-                    mv.addObject("exito", true);
+                    modelAndView.addObject("exito", true);
                 } else {
-                    mv.addObject("mensaje", "Error: No se pudo realizar la asignación en la base de datos");
-                    mv.addObject("exito", false);
+                    modelAndView.addObject("mensaje", "Error: No se pudo realizar la asignación en la base de datos");
+                    modelAndView.addObject("exito", false);
                 }
             } else {
-                mv.addObject("mensaje", "Error: No se encontró la embarcación o el patrón especificado");
-                mv.addObject("exito", false);
+                modelAndView.addObject("mensaje", "Error: No se encontró la embarcación o el patrón especificado");
+                modelAndView.addObject("exito", false);
             }
             
-            return mv;
+            return modelAndView;
         } catch (Exception e) {
-            mv.addObject("mensaje", "Error al asignar el patrón: " + e.getMessage());
-            mv.addObject("exito", false);
-            return mv;
+            modelAndView.addObject("mensaje", "Error al asignar el patrón: " + e.getMessage());
+            modelAndView.addObject("exito", false);
+            return modelAndView;
         }
     }
 }
