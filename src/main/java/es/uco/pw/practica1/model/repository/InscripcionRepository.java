@@ -18,7 +18,6 @@ public class InscripcionRepository extends AbstractRepository {
 
     private final SocioRepository socioRepository;
 
-    @Autowired
     public InscripcionRepository(JdbcTemplate jdbcTemplate, SocioRepository socioRepository) {
         this.jdbcTemplate = jdbcTemplate;
         this.socioRepository = socioRepository;

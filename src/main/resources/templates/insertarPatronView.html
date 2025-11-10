@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Insertar Patrón</title>
+</head>
+<body>
+<h2>Insertar Patrón</h2>
+<form th:action="@{/insertarPatron}" method="post">
+    <label>DNI:</label>
+    <input type="text" name="dni" required><br>
+
+    <label>Nombre:</label>
+    <input type="text" name="nombre" required><br>
+
+    <label>Apellidos:</label>
+    <input type="text" name="apellidos" required><br>
+
+    <label>Fecha de nacimiento:</label>
+    <input type="date" name="fechaNacimiento" required><br>
+
+    <label>Expiración título patrón:</label>
+    <input type="date" name="expiracionTituloPatron" required><br>
+
+    <button type="submit">Insertar</button>
+</form>
+
+<p th:text="${resultado}"></p>
+</body>
+</html>
