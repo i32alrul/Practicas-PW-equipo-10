@@ -1,5 +1,7 @@
 package es.uco.pw.practica1.controller.socio;
 
+import java.time.LocalDate;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -68,9 +70,15 @@ public class InsertarSociosController {
     public ModelAndView addSocio(@ModelAttribute("socio") Socio socio) {
         ModelAndView model = new ModelAndView("resultadoInsertarSocioView");
 
-        // Validar que el DNI no esté vacío
-        if (socio.getDni() == null || socio.getDni().isEmpty()) {
-            model.addObject("mensaje", "Error: El DNI no puede estar vacío.");
+        // Validar que el DNI no esté vacío y sea válido
+        if (socio.getDni() == null || socio.getDni().isEmpty() || !esDniValido(socio.getDni())) {
+            model.addObject("mensaje", "Error: El DNI no es válido.");
+            return model;
+        }
+
+        // Validar que el socio sea mayor de 18 años
+        if (!esMayorDeEdad(socio.getFechaNacimiento())) {
+            model.addObject("mensaje", "Error: El socio debe ser mayor de 18 años.");
             return model;
         }
 
@@ -110,6 +118,27 @@ public class InsertarSociosController {
         }
         return model;
     }
+
+    /**
+     * Comprueba si el DNI es válido.
+     */
+    private boolean esDniValido(String dni) {
+        if (!dni.matches("\\d{8}[A-Z]")) {
+            return false;
+        }
+        String letras = "TRWAGMYFPDXBNJZSQVHLCKE";
+        int numero = Integer.parseInt(dni.substring(0, 8));
+        char letraEsperada = letras.charAt(numero % 23);
+        return dni.charAt(8) == letraEsperada;
+    }
+
+    /**
+     * Comprueba si la fecha de nacimiento corresponde a una persona mayor de 18 años.
+     */
+    private boolean esMayorDeEdad(LocalDate fechaNacimiento) {
+        return fechaNacimiento != null && fechaNacimiento.plusYears(18).isBefore(LocalDate.now());
+    }
+
 
     /**
      * Genera un nuevo ID para la inscripción sumando 1 al máximo ID actual.
