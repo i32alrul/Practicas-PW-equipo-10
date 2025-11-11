@@ -2,24 +2,39 @@ package es.uco.pw.practica1.model.repository;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.time.LocalDate;
 import java.util.List;
-
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
-
 import es.uco.pw.practica1.model.domain.socio.Socio;
 
+/**
+ * Repositorio para acceder y manipular los datos de socios en la base de datos.
+ * <p>
+ * Proporciona métodos para obtener, insertar, actualizar y eliminar socios,
+ * así como para consultar por DNI o por ID de inscripción.
+ * </p>
+ */
 @Repository
 public class SocioRepository extends AbstractRepository {
 
+    /**
+     * Crea una nueva instancia de {@code SocioRepository} utilizando el {@link JdbcTemplate}.
+     *
+     * @param jdbcTemplate plantilla JDBC para ejecutar consultas SQL
+     */
     public SocioRepository(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
         setSQLQueriesFileName("db/sql.properties");
     }
 
+    /**
+     * Obtiene la lista de todos los socios registrados.
+     *
+     * @return lista de {@link Socio} con todos los socios, o {@code null} si no se encuentra la query
+     * @throws RuntimeException si ocurre un error de acceso a datos
+     */
     public List<Socio> obtenerSocios() {
         try {
             String query = sqlQueries.getProperty("listar-socios");
@@ -49,11 +64,17 @@ public class SocioRepository extends AbstractRepository {
         }
     }
 
-    
+    /**
+     * Inserta un nuevo socio en la base de datos.
+     *
+     * @param socio el {@link Socio} a insertar
+     * @return {@code true} si la inserción fue exitosa; {@code false} si la query no se encuentra
+     * @throws RuntimeException si ocurre un error de acceso a datos
+     */
     public boolean addSocio(Socio socio) {
         try {
             String query = sqlQueries.getProperty("insert-socio");
-            
+
             if (query != null) {
                 int result = jdbcTemplate.update(query,
                     socio.getDni(),
@@ -63,17 +84,6 @@ public class SocioRepository extends AbstractRepository {
                     socio.getFechaNacimiento(),
                     socio.getFechaInscripcion(),
                     socio.getIdInscripcion(),
-                    socio.getTipo_patron_embarcacion()
-                );
-                System.out.println("Query a ejecutar: " + query);
-                System.out.println("Parámetros: " +
-                    socio.getDni() + ", " +
-                    socio.getNombre() + ", " +
-                    socio.getApellidos() + ", " +
-                    socio.getDireccion() + ", " +
-                    socio.getFechaNacimiento() + ", " +
-                    socio.getFechaInscripcion() + ", " +
-                    socio.getIdInscripcion() + ", " +
                     socio.getTipo_patron_embarcacion()
                 );
                 return result > 0;
@@ -87,6 +97,13 @@ public class SocioRepository extends AbstractRepository {
         }
     }
 
+    /**
+     * Actualiza los datos de un socio existente.
+     *
+     * @param socio el {@link Socio} con los datos actualizados
+     * @return {@code true} si la actualización fue exitosa; {@code false} si la query no se encuentra
+     * @throws RuntimeException si ocurre un error de acceso a datos
+     */
     public boolean actualizarSocio(Socio socio) {
         try {
             String query = sqlQueries.getProperty("update-socio");
@@ -112,7 +129,13 @@ public class SocioRepository extends AbstractRepository {
         }
     }
 
-   
+    /**
+     * Elimina un socio por su DNI.
+     *
+     * @param dni el DNI del socio a eliminar
+     * @return {@code true} si la eliminación fue exitosa; {@code false} si la query no se encuentra
+     * @throws RuntimeException si ocurre un error de acceso a datos
+     */
     public boolean eliminarSocio(String dni) {
         try {
             String query = sqlQueries.getProperty("delete-socio");
@@ -124,14 +147,17 @@ public class SocioRepository extends AbstractRepository {
                 return false;
             }
         } catch (DataAccessException exception) {
-            System.err.println("Unable so delete socio: " + exception.getMessage());
+            System.err.println("Unable to delete socio: " + exception.getMessage());
             throw new RuntimeException("Error deleting socio", exception);
         }
     }
-        /**
+
+    /**
      * Obtiene un socio por su DNI.
-     * @param dni DNI del socio a buscar
-     * @return El socio encontrado o null si no existe
+     *
+     * @param dni el DNI del socio a buscar
+     * @return el {@link Socio} encontrado, o {@code null} si no existe
+     * @throws RuntimeException si ocurre un error de acceso a datos
      */
     public Socio obtenerSocioPorDni(String dni) {
         try {
@@ -153,17 +179,18 @@ public class SocioRepository extends AbstractRepository {
                 }
             }, dni);
         } catch (org.springframework.dao.EmptyResultDataAccessException e) {
-            // No se encontró ningún socio con ese DNI
             return null;
         } catch (DataAccessException exception) {
             System.err.println("Unable to retrieve socio by DNI: " + exception.getMessage());
             throw new RuntimeException("Error accessing socio data", exception);
         }
     }
-     /**
+
+    /**
      * Obtiene la lista de socios asociados a una inscripción específica.
-     * @param idInscripcion Identificador de la inscripción.
-     * @return Lista de socios que tienen ese idInscripcion.
+     *
+     * @param idInscripcion el identificador de la inscripción
+     * @return lista de {@link Socio} que tienen ese idInscripcion; lista vacía si ocurre un error
      */
     public List<Socio> getSociosByInscripcionId(int idInscripcion) {
         try {
@@ -190,5 +217,4 @@ public class SocioRepository extends AbstractRepository {
             return java.util.Collections.emptyList();
         }
     }
-
 }
