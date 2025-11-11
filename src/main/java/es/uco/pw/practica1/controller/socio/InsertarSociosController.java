@@ -76,11 +76,12 @@ public class InsertarSociosController {
             return model;
         }
 
-        // Validar que el socio sea mayor de 18 años
-        if (!esMayorDeEdad(socio.getFechaNacimiento())) {
-            model.addObject("mensaje", "Error: El socio debe ser mayor de 18 años.");
+        // Validar que el socio tenga edad válida
+        if (!esEdadValida(socio.getFechaNacimiento())) {
+            model.addObject("mensaje", "Error: El socio debe ser mayor de 18 años y no haber nacido antes de 1940.");
             return model;
         }
+
 
         // Comprobar si ya existe el socio en la base de datos
         Socio socioExistente = socioRepository.obtenerSocioPorDni(socio.getDni());
@@ -133,11 +134,20 @@ public class InsertarSociosController {
     }
 
     /**
-     * Comprueba si la fecha de nacimiento corresponde a una persona mayor de 18 años.
+     * Comprueba si la fecha de nacimiento corresponde a una persona mayor de 18 años
+     * y que no haya nacido antes de 1940.
      */
-    private boolean esMayorDeEdad(LocalDate fechaNacimiento) {
-        return fechaNacimiento != null && fechaNacimiento.plusYears(18).isBefore(LocalDate.now());
+    private boolean esEdadValida(LocalDate fechaNacimiento) {
+        if (fechaNacimiento == null) {
+            return false;
+        }
+        // Mayor de 18 años
+        boolean mayor18 = fechaNacimiento.plusYears(18).isBefore(LocalDate.now());
+        // No nacido antes de 1940
+        boolean noAntes1940 = fechaNacimiento.getYear() >= 1940;
+        return mayor18 && noAntes1940;
     }
+
 
 
     /**
