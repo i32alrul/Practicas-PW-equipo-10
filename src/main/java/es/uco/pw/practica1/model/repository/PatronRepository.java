@@ -12,17 +12,29 @@ import org.springframework.stereotype.Repository;
 
 import es.uco.pw.practica1.model.domain.patron.Patron;
 
+/**
+ * Repositorio para la gestión de patrones.
+ * Proporciona métodos para consultar, insertar, actualizar y eliminar
+ * patrones en la base de datos, así como operaciones de búsqueda.
+ */
 @Repository
 public class PatronRepository extends AbstractRepository {
 
+    /**
+     * Construye el repositorio con la instancia de JdbcTemplate.
+     *
+     * @param jdbcTemplate Plantilla de acceso a la base de datos.
+     */
     public PatronRepository(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
         setSQLQueriesFileName("db/sql.properties");
     }
 
     /**
-     * Obtiene la lista de todos los patrones.
-     * @return Lista de patrones.
+     * Obtiene la lista completa de todos los patrones registrados.
+     *
+     * @return Lista de objetos Patron, o null si ocurre un error.
+     * @throws RuntimeException Si hay un error de acceso a datos.
      */
     public List<Patron> obtenerPatrones() {
         try {
@@ -31,10 +43,11 @@ public class PatronRepository extends AbstractRepository {
                 return jdbcTemplate.query(query, new RowMapper<Patron>() {
                     @Override
                     public Patron mapRow(ResultSet rs, int rowNum) throws SQLException {
+                        // El constructor de Patron espera (nombre, apellidos, dni, fechanacimiento, expiracionTituloPatron)
                         return new Patron(
-                            rs.getString("dni"),
                             rs.getString("nombre"),
                             rs.getString("apellidos"),
+                            rs.getString("dni"),
                             rs.getDate("fechanacimiento") != null ? rs.getDate("fechanacimiento").toLocalDate() : null,
                             rs.getDate("expiracionTituloPatron") != null ? rs.getDate("expiracionTituloPatron").toLocalDate() : null
                         );
@@ -52,8 +65,10 @@ public class PatronRepository extends AbstractRepository {
 
     /**
      * Inserta un nuevo patrón en la base de datos.
-     * @param patron Objeto Patron a insertar.
+     *
+     * @param patron Objeto Patron a registrar.
      * @return true si la inserción fue exitosa, false en caso contrario.
+     * @throws RuntimeException Si hay un error de acceso a datos.
      */
     public boolean addPatron(Patron patron) {
         try {
@@ -91,8 +106,10 @@ public class PatronRepository extends AbstractRepository {
 
     /**
      * Actualiza los datos de un patrón existente.
+     *
      * @param patron Objeto Patron con los datos actualizados.
-     * @return true si la actualización fue exitosa.
+     * @return true si la actualización fue exitosa, false en caso contrario.
+     * @throws RuntimeException Si hay un error de acceso a datos.
      */
     public boolean actualizarPatron(Patron patron) {
         try {
@@ -118,8 +135,10 @@ public class PatronRepository extends AbstractRepository {
 
     /**
      * Elimina un patrón de la base de datos.
+     *
      * @param dni DNI del patrón a eliminar.
-     * @return true si se eliminó correctamente.
+     * @return true si se eliminó correctamente, false en caso contrario.
+     * @throws RuntimeException Si hay un error de acceso a datos.
      */
     public boolean eliminarPatron(String dni) {
         try {
@@ -139,8 +158,10 @@ public class PatronRepository extends AbstractRepository {
 
     /**
      * Obtiene un patrón por su DNI.
-     * @param dni DNI del patrón.
+     *
+     * @param dni DNI del patrón a buscar.
      * @return El patrón correspondiente o null si no existe.
+     * @throws RuntimeException Si hay un error de acceso a datos (excepto si no se encuentra).
      */
     public Patron obtenerPatronPorDni(String dni) {
         try {
@@ -148,18 +169,17 @@ public class PatronRepository extends AbstractRepository {
 
             return jdbcTemplate.queryForObject(query, new RowMapper<Patron>() {
                 @Override
-                public Patron mapRow(ResultSet rs, int rowNum) throws SQLException {
+                    public Patron mapRow(ResultSet rs, int rowNum) throws SQLException {
                     return new Patron(
-                        rs.getString("dni"),
                         rs.getString("nombre"),
                         rs.getString("apellidos"),
+                        rs.getString("dni"),
                         rs.getDate("fechanacimiento") != null ? rs.getDate("fechanacimiento").toLocalDate() : null,
                         rs.getDate("expiracionTituloPatron") != null ? rs.getDate("expiracionTituloPatron").toLocalDate() : null
                     );
                 }
             }, dni);
         } catch (org.springframework.dao.EmptyResultDataAccessException e) {
-            // No se encontró ningún patrón con ese DNI
             return null;
         } catch (DataAccessException exception) {
             System.err.println("❌ Unable to retrieve patrón by DNI: " + exception.getMessage());

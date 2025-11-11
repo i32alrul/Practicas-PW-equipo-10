@@ -34,8 +34,10 @@
                         <input type="hidden" name="embarcacionMatricula" th:value="${embarcacion.matricula}" />
                         <input type="submit" value="Asignar patrón" />
                     </form>
-                    <!-- Enlace de depuración para eliminar (llama al endpoint GET de prueba) -->
-                    <a th:href="@{'/eliminarEmbarcacion/' + ${embarcacion.matricula}}" style="margin-left:8px;">Eliminar (prueba)</a>
+                    <form th:action="@{/eliminarEmbarcacion}" method="post" style="display:inline; margin-left:8px;">
+                        <input type="hidden" name="matricula" th:value="${embarcacion.matricula}" />
+                        <button type="submit">Eliminar</button>
+                    </form>
                 </td>
             </tr>
         </tbody>

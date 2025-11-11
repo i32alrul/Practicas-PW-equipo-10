@@ -48,7 +48,13 @@ public class EliminarEmbarcacionController {
         }
     }
 
-    // PASO 2: Procesar la eliminación con validaciones
+    // PASO 2: Procesar la eliminación con validaciones (POST directo desde formulario en la tabla)
+    @PostMapping("/eliminarEmbarcacion")
+    public ModelAndView eliminarEmbarcacionDirecto(@RequestParam("matricula") String matricula) {
+        // Redirige al método procesarEliminacion para mantener la lógica centralizada
+        return procesarEliminacion(matricula);
+    }
+
     @PostMapping("/procesarEliminacion")
     public ModelAndView procesarEliminacion(@RequestParam("matricula") String matricula) {
         /**

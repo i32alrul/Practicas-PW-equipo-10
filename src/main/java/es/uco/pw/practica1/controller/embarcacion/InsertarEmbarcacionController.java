@@ -1,5 +1,7 @@
 package es.uco.pw.practica1.controller.embarcacion;
 
+import java.util.regex.Pattern;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -23,6 +25,8 @@ public class InsertarEmbarcacionController {
     public InsertarEmbarcacionController(EmbarcacionRepository embarcacionRepository) {
         this.embarcacionRepository = embarcacionRepository;
     }
+
+    private static final Pattern MATRICULA_PATTERN = Pattern.compile("^[0-9]{4}[A-Z]{3}$");
 
     @GetMapping("/insertarEmbarcacion")
     public ModelAndView mostrarFormulario() {
@@ -48,6 +52,28 @@ public class InsertarEmbarcacionController {
          *         y la clave "mensaje" (y "embarcacion" en caso de éxito).
          */
         ModelAndView modelAndView = new ModelAndView("resultadoInsertarEmbarcacionView");
+
+        // Normalizar campos a mayúsculas y trim
+        if (embarcacion.getMatricula() != null) {
+            embarcacion.setMatricula(embarcacion.getMatricula().trim().toUpperCase());
+        }
+        if (embarcacion.getNombre() != null) {
+            embarcacion.setNombre(embarcacion.getNombre().trim().toUpperCase());
+        }
+        if (embarcacion.getPatron() != null) {
+            embarcacion.setPatron(embarcacion.getPatron().trim().toUpperCase());
+        }
+
+        // Validar matrícula: 4 números seguido de 3 letras
+        String matricula = embarcacion.getMatricula();
+        if (matricula == null || !MATRICULA_PATTERN.matcher(matricula).matches()) {
+            // devolver al formulario con mensaje de error
+            ModelAndView errorView = new ModelAndView("insertarEmbarcacionView");
+            errorView.addObject("mensaje", "Matrícula inválida. Debe tener 4 números seguidos de 3 letras (ej: 1234ABC).");
+            errorView.addObject("embarcacion", embarcacion);
+            errorView.addObject("tiposBarco", TipoBarco.values());
+            return errorView;
+        }
 
         try {
             boolean success = embarcacionRepository.addEmbarcacion(embarcacion);

@@ -8,7 +8,7 @@
 <h2>Insertar Patrón</h2>
 <form th:action="@{/insertarPatron}" method="post">
     <label>DNI:</label>
-    <input type="text" name="dni" required><br>
+    <input type="text" name="dni" pattern="[0-9]{8}[A-Za-z]" title="8 números seguidos de una letra, ej: 12345678A" required><br>
 
     <label>Nombre:</label>
     <input type="text" name="nombre" required><br>

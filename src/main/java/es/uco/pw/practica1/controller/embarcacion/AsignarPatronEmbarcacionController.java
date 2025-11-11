@@ -66,9 +66,11 @@ public class AsignarPatronEmbarcacionController {
     public ModelAndView mostrarPatrones(@RequestParam("embarcacionMatricula") String embarcacionMatricula) {
         ModelAndView modelAndView = new ModelAndView("asignarPatronEmbarcacionView");
         try {
+            // Normalizar matrícula entrante para comparar con las almacenadas (se guardan en mayúsculas)
+            final String matriculaKey = embarcacionMatricula != null ? embarcacionMatricula.trim().toUpperCase() : null;
             List<Embarcacion> embarcaciones = embarcacionRepository.obtenerEmbarcaciones();
             Embarcacion embarcacionSeleccionada = embarcaciones.stream()
-                .filter(e -> e.getMatricula().equals(embarcacionMatricula))
+                .filter(e -> e.getMatricula() != null && e.getMatricula().equals(matriculaKey))
                 .findFirst()
                 .orElse(null);
 
@@ -96,28 +98,38 @@ public class AsignarPatronEmbarcacionController {
     public ModelAndView procesarAsignacion(@RequestParam("embarcacionMatricula") String embarcacionMatricula, @RequestParam("patronDni") String patronDni) {
         ModelAndView modelAndView = new ModelAndView("resultadoAsignacionView");
         try {
+            // Normalizar identificadores a mayúsculas
+            final String matriculaKey = embarcacionMatricula != null ? embarcacionMatricula.trim().toUpperCase() : null;
+            final String patronDniKey = patronDni != null ? patronDni.trim().toUpperCase() : null;
+
+            // Validar formato DNI entrante
+            if (patronDniKey == null || !patronDniKey.matches("^[0-9]{8}[A-Z]$")) {
+                modelAndView.addObject("mensaje", "DNI de patrón inválido. Debe tener 8 números seguidos de una letra.");
+                modelAndView.addObject("exito", false);
+                return modelAndView;
+            }
             // Buscar la embarcación por matrícula
             List<Embarcacion> embarcaciones = embarcacionRepository.obtenerEmbarcaciones();
             Embarcacion embarcacion = embarcaciones.stream()
-                .filter(e -> e.getMatricula().equals(embarcacionMatricula))
+                .filter(e -> e.getMatricula() != null && e.getMatricula().equals(matriculaKey))
                 .findFirst()
                 .orElse(null);
             
             // Buscar el patrón por DNI
             List<Patron> patrones = patronRepository.obtenerPatrones();
             Patron patron = patrones.stream()
-                .filter(p -> p.getDni().equals(patronDni))
+                .filter(p -> p.getDni() != null && p.getDni().equals(patronDniKey))
                 .findFirst()
                 .orElse(null);
 
             if (embarcacion != null && patron != null) {
                 // ASIGNACIÓN EN LA BASE DE DATOS
-                boolean asignacionExitosa = embarcacionRepository.asignarPatron(embarcacionMatricula, patronDni);
+                boolean asignacionExitosa = embarcacionRepository.asignarPatron(matriculaKey, patronDniKey);
                 
                 if (asignacionExitosa) {
                     modelAndView.addObject("mensaje", "Patrón " + patron.getNombre() + " " + patron.getApellidos() + 
-                               " (DNI: " + patronDni + ") asignado correctamente a la embarcación " + 
-                               embarcacion.getNombre() + " (Matrícula: " + embarcacionMatricula + ")");
+                               " (DNI: " + patronDniKey + ") asignado correctamente a la embarcación " + 
+                               embarcacion.getNombre() + " (Matrícula: " + matriculaKey + ")");
                     modelAndView.addObject("exito", true);
                 } else {
                     modelAndView.addObject("mensaje", "Error: No se pudo realizar la asignación en la base de datos");

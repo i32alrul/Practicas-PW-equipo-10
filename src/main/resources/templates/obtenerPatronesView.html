@@ -1,34 +1,45 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
-
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>Obtener Patrones</title>
-
-<body>
-<h1>Lista de Patrones</h1>
-
-<!-- Si la linea esta vacia-->
- <p th:if="${#lists.isEmpty(patrones)}">No hay patrones disponibles.</p>
-
-<!-- Si la linea tiene datos-->
- <table border="1" th:if="${!#lists.isEmpty(patrones)}">
-     <thead>
-         <tr>
-             <th>ID</th>
-             <th>Nombre</th>
-             <th>Descripción</th>
-         </tr>
-     </thead>
-     <tbody>
-         <tr th:each="patron : ${patrones}">
-             <td th:text="${patron.nombre}">Nombre</td>
-             <td th:text="${patron.apellidos}">Apellidos</td>
-             <td th:text="${patron.dni}">DNI</td>
-             <td th:text="${patron.fechaNacimiento}">Fecha de nacimiento</td>
-             <td th:text="${patron.fechaInscripcion}">Fecha de inscripción</td>
-         </tr>
-     </tbody>
-</table>
-</body>
+    <meta charset="UTF-8">
+    <title>Lista de Patrones</title>
 </head>
+<body>
+    <h2>Lista de Patrones</h2>
+
+    <p th:if="${#lists.isEmpty(patrones)}">No hay patrones registrados.</p>
+
+    <table border="1" th:if="${!#lists.isEmpty(patrones)}">
+        <thead>
+            <tr>
+                <th>DNI</th>
+                <th>Nombre</th>
+                <th>Apellidos</th>
+                <th>Fecha Nacimiento</th>
+                <th>Expiración Título Patrón</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="patron : ${patrones}">
+                <td th:text="${patron.dni}">DNI</td>
+                <td th:text="${patron.nombre}">Nombre</td>
+                <td th:text="${patron.apellidos}">Apellidos</td>
+                <td th:text="${patron.fechanacimiento}">Fecha</td>
+                <td th:text="${patron.expiracionTituloPatron}">Expiración</td>
+                <td>
+                    <form th:action="@{/eliminarPatron}" method="post" style="display:inline;">
+                        <input type="hidden" name="dni" th:value="${patron.dni}" />
+                        <button type="submit">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <br>
+    <a href="/insertarPatron">Registrar nuevo patrón</a>
+    <br><br>
+    <a href="/">Volver al inicio</a>
+</body>
 </html>
