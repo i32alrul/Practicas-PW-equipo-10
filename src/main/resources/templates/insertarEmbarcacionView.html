@@ -8,8 +8,8 @@
     <h2>Registrar nueva embarcación</h2>
 
     <form th:action="@{/insertarEmbarcacion}" method="post" th:object="${embarcacion}">
-        <label>Matrícula:</label>
-        <input type="text" th:field="*{matricula}" required><br><br>
+    <label>Matrícula:</label>
+    <input type="text" th:field="*{matricula}" pattern="[0-9]{4}[A-Za-z]{3}" title="4 números seguidos de 3 letras, ej: 1234ABC" required><br><br>
 
         <label>Nombre:</label>
         <input type="text" th:field="*{nombre}" required><br><br>
