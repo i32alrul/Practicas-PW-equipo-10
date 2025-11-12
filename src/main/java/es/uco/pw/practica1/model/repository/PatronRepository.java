@@ -186,4 +186,14 @@ public class PatronRepository extends AbstractRepository {
             throw new RuntimeException("Error accessing patron data", exception);
         }
     }
+        public boolean existePatron(String dni) {
+        try {
+            String query = sqlQueries.getProperty("buscar-patron");
+            Integer count = jdbcTemplate.queryForObject(query, Integer.class, dni);
+            return count != null && count > 0;
+        } catch (DataAccessException e) {
+            System.err.println("Error comprobando patrón: " + e.getMessage());
+            return false;
+        }
+    }
 }

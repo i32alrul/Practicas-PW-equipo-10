@@ -8,19 +8,20 @@ import org.springframework.web.servlet.ModelAndView;
 
 import es.uco.pw.practica1.model.domain.reserva.Reserva;
 import es.uco.pw.practica1.model.repository.ReservaRepository;
+import es.uco.pw.practica1.model.repository.PatronRepository;
 
 @Controller
 public class InsertarReservaController {
 
     private final ReservaRepository reservaRepository;
+    private final PatronRepository patronRepository; // para comprobar patrón
 
-    public InsertarReservaController(ReservaRepository reservaRepository) {
+    public InsertarReservaController(ReservaRepository reservaRepository,
+                                     PatronRepository patronRepository) {
         this.reservaRepository = reservaRepository;
+        this.patronRepository = patronRepository;
     }
 
-    /**
-     * Muestra el formulario para insertar una reserva.
-     */
     @GetMapping("/insertarReserva")
     public ModelAndView mostrarFormulario() {
         ModelAndView mv = new ModelAndView("insertarReservaView");
@@ -28,22 +29,28 @@ public class InsertarReservaController {
         return mv;
     }
 
-    /**
-     * Procesa el formulario y añade la reserva a la base de datos.
-     */
     @PostMapping("/insertarReserva")
     public ModelAndView insertarReserva(@ModelAttribute("reserva") Reserva reserva) {
-        ModelAndView mv = new ModelAndView("InsertarReservaView");
+        ModelAndView mv = new ModelAndView("insertarReservaView");
 
         try {
-            boolean exito = reservaRepository.addReserva(reserva);
-            if (exito) {
-                mv.addObject("mensaje", " Reserva insertada correctamente");
-            } else {
-                mv.addObject("mensaje", " No se ha podido insertar la reserva. Verifica los datos.");
+            // Comprobar que el patrón existe
+            if (!patronRepository.existePatron(reserva.getPatron())) {
+                mv.addObject("mensaje", "⚠️ El patrón con DNI " + reserva.getPatron() + " no existe.");
+                return mv;
             }
+
+            boolean exito = reservaRepository.addReserva(reserva);
+
+            if (exito) {
+                mv.addObject("mensaje", "✅ Reserva insertada correctamente");
+                mv.addObject("reserva", reserva);
+            } else {
+                mv.addObject("mensaje", "⚠️ No se pudo insertar la reserva (verifica los datos)");
+            }
+
         } catch (Exception e) {
-            mv.addObject("mensaje", " Error al insertar la reserva: " + e.getMessage());
+            mv.addObject("mensaje", "❌ Error al insertar la reserva: " + e.getMessage());
         }
 
         return mv;
