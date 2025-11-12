@@ -53,10 +53,10 @@ CREATE TABLE IF NOT EXISTS `alquiler` (
 );
 
 CREATE TABLE IF NOT EXISTS `reserva` (
-    `id` INT(3) NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    `id` INT AUTO_INCREMENT PRIMARY KEY,
     `fechaReserva` DATE NOT NULL,
-    `plazas` INT(3) NOT NULL,
+    `plazas` INT NOT NULL,
     `proposito` VARCHAR(64) NOT NULL,
     `patron` VARCHAR(64) NOT NULL,
-    CONSTRAINT `fk_reserva` FOREIGN KEY (`patron`) REFERENCES `patron`(`dni`)
+    CONSTRAINT `fk_reserva_patron` FOREIGN KEY (`patron`) REFERENCES `patron`(`dni`)
 );
