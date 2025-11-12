@@ -53,7 +53,7 @@ CREATE TABLE IF NOT EXISTS `alquiler` (
 );
 
 CREATE TABLE IF NOT EXISTS `reserva` (
-    `id` INT(3) PRIMARY KEY,
+    `id` INT(3) NOT NULL AUTO_INCREMENT PRIMARY KEY,
     `fechaReserva` DATE NOT NULL,
     `plazas` INT(3) NOT NULL,
     `proposito` VARCHAR(64) NOT NULL,

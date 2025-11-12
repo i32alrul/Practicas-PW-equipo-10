@@ -20,9 +20,6 @@ public class ReservaRepository extends AbstractRepository {
         setSQLQueriesFileName("db/sql.properties");
     }
 
-    /**
-     * Obtiene todas las reservas registradas en la base de datos.
-     */
     public List<Reserva> obtenerReservas() {
         try {
             String query = sqlQueries.getProperty("listar-reservas");
@@ -44,64 +41,70 @@ public class ReservaRepository extends AbstractRepository {
                     }
                 });
             } else {
-                throw new RuntimeException("Query 'listar-reservas' no encontrada en sql.properties");
+                System.err.println("Query 'listar-reservas' not found in sql.properties");
+                return null;
             }
         } catch (DataAccessException e) {
-            System.err.println(" Error al obtener reservas: " + e.getMessage());
+            System.err.println("Unable to retrieve reservations: " + e.getMessage());
             throw new RuntimeException("Error accessing reservation data", e);
         }
     }
 
-    /**
-     * Inserta una nueva reserva en la base de datos.
-     */
     public boolean addReserva(Reserva reserva) {
         try {
             String query = sqlQueries.getProperty("insert-reserva");
-            int result = jdbcTemplate.update(query,
-                reserva.getId(),
-                reserva.getFechaReserva(),
-                reserva.getPlazas(),
-                reserva.getProposito(),
-                reserva.getPatron()
-            );
-            return result > 0;
+            if (query != null) {
+                int result = jdbcTemplate.update(query,
+                    reserva.getFechaReserva(),
+                    reserva.getPlazas(),
+                    reserva.getProposito(),
+                    reserva.getPatron()
+                );
+                return result > 0;
+            } else {
+                System.err.println("Query 'insert-reserva' not found in sql.properties");
+                return false;
+            }
         } catch (DataAccessException e) {
-            System.err.println("❌ Error al insertar reserva: " + e.getMessage());
+            System.err.println("Unable to insert reservation: " + e.getMessage());
             throw new RuntimeException("Error inserting reservation", e);
         }
     }
 
-    /**
-     * Actualiza una reserva existente.
-     */
     public boolean actualizarReserva(Reserva reserva) {
         try {
             String query = sqlQueries.getProperty("update-reserva");
-            int result = jdbcTemplate.update(query,
-                reserva.getFechaReserva(),
-                reserva.getPlazas(),
-                reserva.getProposito(),
-                reserva.getPatron(),
-                reserva.getId()
-            );
-            return result > 0;
+            if (query != null) {
+                int result = jdbcTemplate.update(query,
+                    reserva.getFechaReserva(),
+                    reserva.getPlazas(),
+                    reserva.getProposito(),
+                    reserva.getPatron(),
+                    reserva.getId()  // Se usa para localizar la reserva a actualizar
+                );
+                return result > 0;
+            } else {
+                System.err.println("Query 'update-reserva' not found in sql.properties");
+                return false;
+            }
         } catch (DataAccessException e) {
-            System.err.println(" Error al actualizar reserva: " + e.getMessage());
+            System.err.println("Unable to update reservation: " + e.getMessage());
             throw new RuntimeException("Error updating reservation", e);
         }
     }
 
-    /**
-     * Elimina una reserva por su ID.
-     */
     public boolean eliminarReserva(int id) {
         try {
             String query = sqlQueries.getProperty("delete-reserva");
-            int result = jdbcTemplate.update(query, id);
-            return result > 0;
+            if (query != null) {
+                int result = jdbcTemplate.update(query, id);
+                return result > 0;
+            } else {
+                System.err.println("Query 'delete-reserva' not found in sql.properties");
+                return false;
+            }
         } catch (DataAccessException e) {
-            System.err.println(" Error al eliminar reserva: " + e.getMessage());
+            System.err.println("Unable to delete reservation: " + e.getMessage());
             throw new RuntimeException("Error deleting reservation", e);
         }
     }

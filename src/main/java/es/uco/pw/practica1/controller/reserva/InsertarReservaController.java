@@ -1,5 +1,7 @@
 package es.uco.pw.practica1.controller.reserva;
 
+import java.time.LocalDate;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -18,9 +20,6 @@ public class InsertarReservaController {
         this.reservaRepository = reservaRepository;
     }
 
-    /**
-     * Muestra el formulario para insertar una reserva.
-     */
     @GetMapping("/insertarReserva")
     public ModelAndView mostrarFormulario() {
         ModelAndView mv = new ModelAndView("insertarReservaView");
@@ -28,22 +27,21 @@ public class InsertarReservaController {
         return mv;
     }
 
-    /**
-     * Procesa el formulario y añade la reserva a la base de datos.
-     */
     @PostMapping("/insertarReserva")
     public ModelAndView insertarReserva(@ModelAttribute("reserva") Reserva reserva) {
-        ModelAndView mv = new ModelAndView("InsertarReservaView");
+        ModelAndView mv = new ModelAndView("resultadoInsertarReservaView");
 
         try {
             boolean exito = reservaRepository.addReserva(reserva);
+
             if (exito) {
-                mv.addObject("mensaje", " Reserva insertada correctamente");
+                mv.addObject("mensaje", "Reserva insertada correctamente");
+                mv.addObject("reserva", reserva); // pasamos el mismo objeto que se insertó
             } else {
-                mv.addObject("mensaje", " No se ha podido insertar la reserva. Verifica los datos.");
+                mv.addObject("mensaje", "No se ha podido insertar la reserva (verifica los datos)");
             }
         } catch (Exception e) {
-            mv.addObject("mensaje", " Error al insertar la reserva: " + e.getMessage());
+            mv.addObject("mensaje", "Error al insertar la reserva: " + e.getMessage());
         }
 
         return mv;

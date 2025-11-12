@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Resultado Inserción Reserva</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <h1>Resultado de la Inserción de Reserva</h1>
+
+    <!-- Mensaje de éxito o error -->
+    <div th:if="${mensaje}" class="mensaje">
+        <p th:text="${mensaje}"></p>
+    </div>
+
+    <!-- Datos de la reserva insertada -->
+    <div th:if="${reserva != null}" class="datos-reserva">
+        <h2>Datos de la Reserva</h2>
+        <p><strong>ID:</strong> <span th:text="${reserva.id}"></span></p>
+        <p><strong>Fecha de reserva:</strong> <span th:text="${reserva.fechaReserva}"></span></p>
+        <p><strong>Plazas:</strong> <span th:text="${reserva.plazas}"></span></p>
+        <p><strong>Propósito:</strong> <span th:text="${reserva.proposito}"></span></p>
+        <p><strong>Patrón:</strong> <span th:text="${reserva.patron}"></span></p>
+    </div>
+
+    <hr>
+
+    <!-- Botones de navegación -->
+    <div class="acciones">
+        <a href="/insertarReserva">Volver al formulario</a>
+        <a href="/verReservas">Ver todas las reservas</a>
+    </div>
+</body>
+</html>
