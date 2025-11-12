@@ -97,22 +97,21 @@ public class InsertarSociosController {
 
         // Guardar inscripción
         boolean inscripcionCreada = inscripcionRepository.addInscripcion(inscripcion);
-        if (!inscripcionCreada) {
-            model.addObject("mensaje", "No se pudo crear la inscripción para el socio.");
+        if (!inscripcionCreada || inscripcion.getId() == 0) {
+            model.addObject("mensaje", "No se pudo crear correctamente la inscripción del socio.");
             return model;
         }
 
-        // Obtener el id generado automáticamente
-        int nuevoId = inscripcionRepository.obtenerMaxId();
 
-        // Asignar ese id al socio
-        socio.setIdInscripcion(nuevoId);
-
+        
+        // Asignar el ID de la inscripción recién creada al socio
+        
+        socio.setIdInscripcion(inscripcion.getId());
         // Insertar el socio con el ID de inscripción correcto
         boolean socioInsertado = socioRepository.addSocio(socio);
 
         if (socioInsertado) {
-            model.addObject("mensaje", "✅ Socio e inscripción creados correctamente (ID Inscripción: " + nuevoId + ").");
+            model.addObject("mensaje", "✅ Socio e inscripción creados correctamente (ID Inscripción: " + socio.getIdInscripcion() + ").");
         } else {
             model.addObject("mensaje", "⚠️ No se pudo insertar el socio, aunque se creó la inscripción.");
         }
