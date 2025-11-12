@@ -1,38 +1,52 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>Lista de Reservas</title>
+    <meta charset="UTF-8">
+    <title>Listado de Reservas</title>
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<h1>Lista de Reservas</h1>
 
-<p th:if="${#lists.isEmpty(reservas)}">No hay reservas registradas.</p>
+    <h1>📋 Listado de Reservas</h1>
 
-<table border="1" th:if="${!#lists.isEmpty(reservas)}">
-    <thead>
-        <tr>
-            <th>ID</th>
-            <th>Fecha de Reserva</th>
-            <th>Plazas</th>
-            <th>Propósito</th>
-            <th>Patrón</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr th:each="reserva : ${reservas}">
-            <td th:text="${reserva.id}"></td>
-            <td th:text="${reserva.fechaReserva}"></td>
-            <td th:text="${reserva.plazas}"></td>
-            <td th:text="${reserva.proposito}"></td>
-            <td th:text="${reserva.patron}"></td>
-        </tr>
-    </tbody>
-</table>
+    <!-- Mensaje de estado -->
+    <div th:if="${mensaje}">
+        <p th:text="${mensaje}" style="color: green; font-weight: bold;"></p>
+    </div>
 
-<div class="acciones">
-    <a href="/home">Home</a>
-    <a href="/insertarReserva">Insertar Reserva</a>
-</div>
+    <!-- Tabla de reservas -->
+    <table border="1" style="border-collapse: collapse; width: 90%; margin-top: 20px;">
+        <thead style="background-color: #f0f0f0;">
+            <tr>
+                <th>ID</th>
+                <th>Fecha de Reserva</th>
+                <th>Número de Plazas</th>
+                <th>Propósito</th>
+                <th>Patrón a Cargo</th>
+                <th>Socio</th>
+                <th>Precio (€)</th> <!-- 💰 Nueva columna -->
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="reserva : ${reservas}">
+                <td th:text="${reserva.id}"></td>
+                <td th:text="${reserva.fechaReserva}"></td>
+                <td th:text="${reserva.plazas}"></td>
+                <td th:text="${reserva.proposito}"></td>
+                <td th:text="${reserva.patron}"></td>
+                <td th:text="${reserva.dniSocio}"></td>
+                <td th:text="${#numbers.formatDecimal(reserva.precio, 1, 2)}"></td> <!-- ✅ Formato con dos decimales -->
+            </tr>
+            <tr th:if="${#lists.isEmpty(reservas)}">
+                <td colspan="7" style="text-align: center; color: gray;">No hay reservas registradas.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div style="margin-top: 20px;">
+        <a href="/home">🏠 Volver al inicio</a> |
+        <a href="/insertarReserva">➕ Registrar nueva reserva</a>
+    </div>
 
 </body>
 </html>

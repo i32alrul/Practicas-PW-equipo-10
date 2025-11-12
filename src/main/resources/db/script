@@ -57,11 +57,14 @@ CREATE TABLE IF NOT EXISTS `alquiler` (
     PRIMARY KEY (`id`)
 );
 
-CREATE TABLE IF NOT EXISTS `reserva` (
-    `id` INT AUTO_INCREMENT PRIMARY KEY,
-    `fechaReserva` DATE NOT NULL,
-    `plazas` INT NOT NULL,
-    `proposito` VARCHAR(64) NOT NULL,
-    `patron` VARCHAR(64) NOT NULL,
-    CONSTRAINT `fk_reserva_patron` FOREIGN KEY (`patron`) REFERENCES `patron`(`dni`)
+CREATE TABLE IF NOT EXISTS reserva (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    fechaReserva DATE NOT NULL,
+    plazas INT NOT NULL,
+    proposito VARCHAR(64) NOT NULL,
+    patron VARCHAR(64) NOT NULL,
+    dniSocio VARCHAR(64) NOT NULL,
+    precio DOUBLE NOT NULL DEFAULT 0,
+    CONSTRAINT fk_reserva_patron FOREIGN KEY (patron) REFERENCES patron(dni)
 );
+

@@ -51,23 +51,30 @@ public class ReservaRepository extends AbstractRepository {
     }
 
     public boolean addReserva(Reserva reserva) {
-        try {
-            String query = sqlQueries.getProperty("insert-reserva");
+    try {
+        String query = sqlQueries.getProperty("insert-reserva");
+
             if (query != null) {
+                // Calcula el precio automáticamente antes de guardar
+                reserva.calcularPrecio();
+
                 int result = jdbcTemplate.update(query,
-                    reserva.getFechaReserva(),
+                    java.sql.Date.valueOf(reserva.getFechaReserva()),
                     reserva.getPlazas(),
                     reserva.getProposito(),
-                    reserva.getPatron()
+                    reserva.getPatron(),
+                    reserva.getDniSocio(),
+                    reserva.getPrecio() // ✅ ahora pasamos también el precio
                 );
+
                 return result > 0;
             } else {
-                System.err.println("Query 'insert-reserva' not found in sql.properties");
+                System.err.println("❌ Query 'insert-reserva' not found in sql.properties");
                 return false;
             }
         } catch (DataAccessException e) {
-            System.err.println("Unable to insert reservation: " + e.getMessage());
-            throw new RuntimeException("Error inserting reservation", e);
+            System.err.println("⚠️ Error inserting reserva: " + e.getMessage());
+            throw new RuntimeException("Error inserting reserva", e);
         }
     }
 
@@ -76,12 +83,13 @@ public class ReservaRepository extends AbstractRepository {
             String query = sqlQueries.getProperty("update-reserva");
             if (query != null) {
                 int result = jdbcTemplate.update(query,
-                    reserva.getFechaReserva(),
-                    reserva.getPlazas(),
-                    reserva.getProposito(),
-                    reserva.getPatron(),
-                    reserva.getId()  // Se usa para localizar la reserva a actualizar
-                );
+                java.sql.Date.valueOf(reserva.getFechaReserva()),
+                reserva.getPlazas(),
+                reserva.getProposito(),
+                reserva.getPatron(),
+                reserva.getDniSocio(),
+                reserva.getPrecio()  // Nuevo campo
+            );
                 return result > 0;
             } else {
                 System.err.println("Query 'update-reserva' not found in sql.properties");

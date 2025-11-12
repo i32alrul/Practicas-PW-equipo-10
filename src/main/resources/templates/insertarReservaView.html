@@ -31,9 +31,28 @@
             <input type="text" id="proposito" th:field="*{proposito}" required />
         </div>
 
+        <!-- Selector de patrón -->
         <div>
             <label for="patron">Patrón a Cargo:</label>
-            <input type="text" id="patron" th:field="*{patron}" required />
+            <select id="patron" th:field="*{patron}" required>
+                <option value="" disabled selected>-- Selecciona un patrón --</option>
+                <option th:each="p : ${patrones}" 
+                        th:value="${p.dni}" 
+                        th:text="${p.nombre + ' ' + p.apellidos}">
+                </option>
+            </select>
+        </div>
+
+        <!-- Selector de socio -->
+        <div>
+            <label for="dniSocio">Socio que realiza la reserva:</label>
+            <select id="dniSocio" th:field="*{dniSocio}" required>
+                <option value="" disabled selected>-- Selecciona un socio --</option>
+                <option th:each="s : ${socios}" 
+                        th:value="${s.dni}" 
+                        th:text="${s.nombre + ' ' + s.apellidos}">
+                </option>
+            </select>
         </div>
 
         <div style="margin-top: 15px;">
