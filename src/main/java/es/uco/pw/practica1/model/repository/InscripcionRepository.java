@@ -52,25 +52,25 @@ public class InscripcionRepository extends AbstractRepository {
 
     // Insertar nueva inscripción
     public boolean addInscripcion(Inscripcion inscripcion) {
-        try {
-            String query = sqlQueries.getProperty("insert-inscripcion");
-            if (query != null) {
-                int result = jdbcTemplate.update(query,
-                    inscripcion.getId(),
-                    inscripcion.getDni(),
-                    inscripcion.getTipo().name(),
-                    inscripcion.getCuota()
-                );
-                return result > 0;
-            } else {
-                System.err.println("❌ Query 'insert-inscripcion' no encontrada en sql.properties");
-                return false;
-            }
-        } catch (DataAccessException exception) {
-            System.err.println("⚠️ Error al insertar inscripción: " + exception.getMessage());
-            throw new RuntimeException("Error al insertar inscripción", exception);
+    try {
+        String query = sqlQueries.getProperty("insert-inscripcion");
+        if (query != null) {
+            int result = jdbcTemplate.update(query,
+                inscripcion.getDni(),
+                inscripcion.getTipo().name(),
+                inscripcion.getCuota()
+            );
+            return result > 0;
+        } else {
+            System.err.println("❌ Query 'insert-inscripcion' no encontrada en sql.properties");
+            return false;
         }
+    } catch (DataAccessException exception) {
+        System.err.println("⚠️ Error al insertar inscripción: " + exception.getMessage());
+        throw new RuntimeException("Error al insertar inscripción", exception);
     }
+}
+
 
     // Obtener inscripción por ID (ahora incluye familiares)
     public Inscripcion getInscripcionById(int id) {

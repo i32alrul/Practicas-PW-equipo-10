@@ -82,41 +82,41 @@ public class InsertarSociosController {
             return model;
         }
 
-
         // Comprobar si ya existe el socio en la base de datos
         Socio socioExistente = socioRepository.obtenerSocioPorDni(socio.getDni());
-
         if (socioExistente != null) {
             model.addObject("mensaje", "El socio con DNI " + socio.getDni() + " ya existe.");
-        } else {
-            int nuevoId = generarNuevoId();
-
-            // Crear inscripción individual con cuota por defecto
-            Inscripcion inscripcion = new Inscripcion();
-            inscripcion.setId(nuevoId);
-            inscripcion.setDni(socio.getDni());
-            inscripcion.setTipo(TipoInscripcion.INDIVIDUAL);
-            inscripcion.setCuota(300.0);
-
-            boolean inscripcionCreada = inscripcionRepository.addInscripcion(inscripcion);
-
-            if (!inscripcionCreada) {
-                model.addObject("mensaje", "No se pudo crear la inscripción para el socio.");
-                return model;
-            }
-
-            // Asignar ID de inscripción al socio antes de insertarlo
-            socio.setIdInscripcion(nuevoId);
-
-            // Insertar el socio con el ID de inscripción correcto
-            boolean socioInsertado = socioRepository.addSocio(socio);
-
-            if (socioInsertado) {
-                model.addObject("mensaje", "Socio e inscripción creados correctamente (ID Inscripción: " + nuevoId + ").");
-            } else {
-                model.addObject("mensaje", "No se pudo insertar el socio, aunque se creó la inscripción.");
-            }
+            return model;
         }
+
+        // Crear inscripción individual (sin generar id manual)
+        Inscripcion inscripcion = new Inscripcion();
+        inscripcion.setDni(socio.getDni());
+        inscripcion.setTipo(TipoInscripcion.INDIVIDUAL);
+        inscripcion.setCuota(300.0);
+
+        // Guardar inscripción
+        boolean inscripcionCreada = inscripcionRepository.addInscripcion(inscripcion);
+        if (!inscripcionCreada) {
+            model.addObject("mensaje", "No se pudo crear la inscripción para el socio.");
+            return model;
+        }
+
+        // Obtener el id generado automáticamente
+        int nuevoId = inscripcionRepository.obtenerMaxId();
+
+        // Asignar ese id al socio
+        socio.setIdInscripcion(nuevoId);
+
+        // Insertar el socio con el ID de inscripción correcto
+        boolean socioInsertado = socioRepository.addSocio(socio);
+
+        if (socioInsertado) {
+            model.addObject("mensaje", "✅ Socio e inscripción creados correctamente (ID Inscripción: " + nuevoId + ").");
+        } else {
+            model.addObject("mensaje", "⚠️ No se pudo insertar el socio, aunque se creó la inscripción.");
+        }
+
         return model;
     }
 
@@ -147,17 +147,4 @@ public class InsertarSociosController {
         boolean noAntes1940 = fechaNacimiento.getYear() >= 1940;
         return mayor18 && noAntes1940;
     }
-
-
-
-    /**
-     * Genera un nuevo ID para la inscripción sumando 1 al máximo ID actual.
-     *
-     * @return el nuevo ID para la inscripción
-     */
-    private int generarNuevoId() {
-        int maxId = inscripcionRepository.obtenerMaxId();
-        return maxId + 1;
-    }
-
 }

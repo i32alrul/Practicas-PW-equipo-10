@@ -86,6 +86,11 @@ public class Inscripcion {
 
     if (familiares != null) {
         for (Socio familiar : familiares) {
+            // Evitar contar al titular (mismo DNI)
+            if (familiar.getDni() != null && familiar.getDni().equals(this.dni)) {
+                continue;
+            }
+
             if (familiar.getFechaNacimiento() == null) continue;
 
             LocalDate nacimiento = familiar.getFechaNacimiento();
@@ -102,17 +107,15 @@ public class Inscripcion {
     }
 
     total += 300; // titular
-    if (adultos > 1) total += 250; // segundo adulto
-    if (adultos > 2) total += (adultos - 2) * 250; // adultos extra
+    if (adultos > 1) total += (adultos - 1) * 250; // solo adultos extra, no el titular
     total += menores * 100; // hijos
 
     this.cuota = total;
     this.numAdultos = adultos;
     this.numMenores = menores;
 
-    System.out.println(" Recalculo cuota → Adultos: " + adultos + ", Menores: " + menores + ", Total: " + total);
+    System.out.println("🔄 Recalculando cuota → Adultos: " + adultos + ", Menores: " + menores + ", Total: " + total);
 }
-
 
     @Override
     public String toString() {

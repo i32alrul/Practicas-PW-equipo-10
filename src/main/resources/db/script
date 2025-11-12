@@ -1,62 +1,78 @@
-DROP TABLE IF EXISTS `inscripcion`;
-DROP TABLE IF EXISTS `socio`;
-DROP TABLE IF EXISTS `alquiler`;
-DROP TABLE IF EXISTS `embarcacion`;
-DROP TABLE IF EXISTS `patron`;
-DROP TABLE IF EXISTS `reserva`;
+DROP TABLE IF EXISTS reserva;
+DROP TABLE IF EXISTS alquiler;
+DROP TABLE IF EXISTS embarcacion;
+DROP TABLE IF EXISTS socio;
+DROP TABLE IF EXISTS inscripcion;
+DROP TABLE IF EXISTS patron;
 
-CREATE TABLE IF NOT EXISTS `socio` (
-    `dni` VARCHAR(64) PRIMARY KEY,
-    `nombre` VARCHAR(64) NOT NULL,
-    `apellidos` VARCHAR(64) NOT NULL,
-    `direccion` VARCHAR(64) NOT NULL,
-    `fechaNacimiento` DATE NOT NULL,
-    `fechaInscripcion` DATE NOT NULL,
-    `idInscripcion` INT(3) NOT NULL,
-    `tipo_patron_embarcacion` VARCHAR(64) NOT NULL,
-    CONSTRAINT `fk_socio_inscripcion` FOREIGN KEY (`idInscripcion`) REFERENCES `inscripcion`(`id`)
-
+-- =======================
+--  TABLA INSCRIPCION
+-- =======================
+CREATE TABLE IF NOT EXISTS inscripcion (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    dni VARCHAR(64) NOT NULL,
+    tipo VARCHAR(64) NOT NULL,
+    cuota DOUBLE NOT NULL DEFAULT 0.0,
+    CONSTRAINT ck_tipo_inscripcion CHECK (tipo IN ('INDIVIDUAL', 'FAMILIAR', 'NONE'))
 );
 
-CREATE TABLE IF NOT EXISTS `patron` (
-    `dni` VARCHAR(64) PRIMARY KEY,
-    `nombre` VARCHAR(64) NOT NULL,
-    `apellidos` VARCHAR(64) NOT NULL,
-    `fechanacimiento` DATE NOT NULL,
-    `expiracionTituloPatron` DATE NOT NULL
+-- =======================
+--  TABLA SOCIO
+-- =======================
+CREATE TABLE IF NOT EXISTS socio (
+    dni VARCHAR(64) PRIMARY KEY,
+    nombre VARCHAR(64) NOT NULL,
+    apellidos VARCHAR(64) NOT NULL,
+    direccion VARCHAR(64) NOT NULL,
+    fechaNacimiento DATE NOT NULL,
+    fechaInscripcion DATE NOT NULL,
+    idInscripcion INT,
+    tipo_patron_embarcacion VARCHAR(64) NOT NULL,
+    CONSTRAINT fk_socio_inscripcion FOREIGN KEY (idInscripcion) REFERENCES inscripcion(id)
 );
 
-CREATE TABLE IF NOT EXISTS `inscripcion` (
-    `id` INT(3) PRIMARY KEY,
-    `dni` VARCHAR(64) NOT NULL,
-    `tipo` VARCHAR(64) NOT NULL,
-    `cuota` DOUBLE NOT NULL DEFAULT 0.0,
-    CONSTRAINT `ck_tipo_2` CHECK (`tipo` IN ('INDIVIDUAL', 'FAMILIAR', 'NONE'))
+-- =======================
+--  TABLA PATRON
+-- =======================
+CREATE TABLE IF NOT EXISTS patron (
+    dni VARCHAR(64) PRIMARY KEY,
+    nombre VARCHAR(64) NOT NULL,
+    apellidos VARCHAR(64) NOT NULL,
+    fechanacimiento DATE NOT NULL,
+    expiracionTituloPatron DATE NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS `embarcacion` (
-    `matricula` VARCHAR(64) PRIMARY KEY,
-    `nombre` VARCHAR(64) NOT NULL,
-    `tipo` VARCHAR(64) NOT NULL,
-    `dimensiones` INT(3) NOT NULL,
-    `num_plazas` INT(3) NOT NULL,
-    `patron` VARCHAR(64) NOT NULL,
-    CONSTRAINT `ck_tipo_embarcacion` CHECK (`tipo` IN ('VELERO', 'MOTO', 'YATE', 'NONE')),
-    CONSTRAINT `fk_embarcacion` FOREIGN KEY (`patron`) REFERENCES `patron`(`dni`)
+-- =======================
+--  TABLA EMBARCACION
+-- =======================
+CREATE TABLE IF NOT EXISTS embarcacion (
+    matricula VARCHAR(64) PRIMARY KEY,
+    nombre VARCHAR(64) NOT NULL,
+    tipo VARCHAR(64) NOT NULL,
+    dimensiones INT NOT NULL,
+    num_plazas INT NOT NULL,
+    patron VARCHAR(64) NOT NULL,
+    CONSTRAINT ck_tipo_embarcacion CHECK (tipo IN ('VELERO', 'MOTO', 'YATE', 'NONE')),
+    CONSTRAINT fk_embarcacion_patron FOREIGN KEY (patron) REFERENCES patron(dni)
 );
 
-CREATE TABLE IF NOT EXISTS `alquiler` (
-    `id` INT(3) NOT NULL AUTO_INCREMENT,
-    `titular` VARCHAR(64) NOT NULL,
-    `dniSocio` VARCHAR(64) NOT NULL,
-    `matriculaEmbarcacion` VARCHAR(64) NOT NULL,
-    `fechaInicio` DATE NOT NULL,
-    `fechaFin` DATE NOT NULL,
-    `numPersonas` INT(3) NOT NULL,
-    `precio` DOUBLE NOT NULL,
-    PRIMARY KEY (`id`)
+-- =======================
+--  TABLA ALQUILER
+-- =======================
+CREATE TABLE IF NOT EXISTS alquiler (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    titular VARCHAR(64) NOT NULL,
+    dniSocio VARCHAR(64) NOT NULL,
+    matriculaEmbarcacion VARCHAR(64) NOT NULL,
+    fechaInicio DATE NOT NULL,
+    fechaFin DATE NOT NULL,
+    numPersonas INT NOT NULL,
+    precio DOUBLE NOT NULL
 );
 
+-- =======================
+--  TABLA RESERVA
+-- =======================
 CREATE TABLE IF NOT EXISTS reserva (
     id INT AUTO_INCREMENT PRIMARY KEY,
     fechaReserva DATE NOT NULL,
@@ -67,4 +83,3 @@ CREATE TABLE IF NOT EXISTS reserva (
     precio DOUBLE NOT NULL DEFAULT 0,
     CONSTRAINT fk_reserva_patron FOREIGN KEY (patron) REFERENCES patron(dni)
 );
-
