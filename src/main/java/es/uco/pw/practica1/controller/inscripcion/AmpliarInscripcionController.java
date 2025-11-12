@@ -79,43 +79,76 @@ public class AmpliarInscripcionController {
     }
 
     // Procesar el formulario y añadir un familiar
-   @PostMapping("/ampliarInscripcion/{id}")
-public ModelAndView addFamiliar(@PathVariable("id") int id,
-                                 @ModelAttribute("nuevoFamiliar") Socio nuevoFamiliar) {
-    ModelAndView model = new ModelAndView("ampliarInscripcionView");
-    Inscripcion inscripcion = inscripcionRepository.getInscripcionById(id);
+    @PostMapping("/ampliarInscripcion/{id}")
+    public ModelAndView addFamiliar(@PathVariable("id") int id,
+                                    @ModelAttribute("nuevoFamiliar") Socio nuevoFamiliar) {
+        ModelAndView model = new ModelAndView("ampliarInscripcionView");
+        Inscripcion inscripcion = inscripcionRepository.getInscripcionById(id);
 
-    if (inscripcion == null) {
-        model.addObject("mensaje", "Error: Inscripción no encontrada.");
+        if (inscripcion == null) {
+            model.addObject("mensaje", "Error: Inscripción no encontrada.");
+            return model;
+        }
+
+        // Cambiar tipo a familiar si era individual
+        if (inscripcion.getTipo() == TipoInscripcion.INDIVIDUAL) {
+            inscripcion.setTipo(TipoInscripcion.FAMILIAR);
+        }
+
+        // --- ✅ Validar DNI antes de continuar ---
+        if (!esDniValido(nuevoFamiliar.getDni())) {
+            model.addObject("inscripcion", inscripcion);
+            model.addObject("nuevoFamiliar", new Socio());
+            model.addObject("numAdultos", inscripcion.getNumAdultos());
+            model.addObject("numMenores", inscripcion.getNumMenores());
+            model.addObject("mensaje", "❌ El DNI introducido no es válido.");
+            return model;
+        }
+
+        // --- Comprobar si el socio ya existe ---
+        Socio socioExistente = socioRepository.obtenerSocioPorDni(nuevoFamiliar.getDni());
+        String mensajeAccion;
+
+        if (socioExistente != null) {
+            // Si ya existe, solo se vincula
+            socioRepository.actualizarIdInscripcionPorDni(socioExistente.getDni(), id);
+            mensajeAccion = "El socio ya existía y se ha vinculado a la inscripción familiar.";
+        } else {
+            // Si no existe, se añade
+            nuevoFamiliar.setIdInscripcion(id);
+            socioRepository.addSocio(nuevoFamiliar);
+            mensajeAccion = "Familiar añadido correctamente a la inscripción.";
+        }
+
+        // --- Recalcular familiares y cuota ---
+        inscripcion.setFamiliares(socioRepository.getSociosByInscripcionId(id));
+        inscripcion.recalcularCuota();
+        inscripcionRepository.updateInscripcion(inscripcion);
+
+        // --- Preparar datos para la vista ---
+        model.addObject("inscripcion", inscripcion);
+        model.addObject("nuevoFamiliar", new Socio());
+        model.addObject("numAdultos", inscripcion.getNumAdultos());
+        model.addObject("numMenores", inscripcion.getNumMenores());
+        model.addObject("mensaje", String.format("%s Cuota actualizada a: %.1f €",
+                mensajeAccion, inscripcion.getCuota()));
+
         return model;
     }
 
-    // Cambiar tipo de inscripción a familiar si era individual
-    if (inscripcion.getTipo() == TipoInscripcion.INDIVIDUAL) {
-        inscripcion.setTipo(TipoInscripcion.FAMILIAR);
+    /**
+     * Comprueba si un DNI español es válido (8 dígitos + letra correcta).
+     */
+    private boolean esDniValido(String dni) {
+        if (dni == null || !dni.matches("\\d{8}[A-Z]")) {
+            return false;
+        }
+        String letras = "TRWAGMYFPDXBNJZSQVHLCKE";
+        int numero = Integer.parseInt(dni.substring(0, 8));
+        char letraEsperada = letras.charAt(numero % 23);
+        char letraActual = dni.charAt(8);
+        return letraEsperada == letraActual;
     }
 
-    // Asociar el familiar a la inscripción y guardarlo
-    nuevoFamiliar.setIdInscripcion(id);
-    socioRepository.addSocio(nuevoFamiliar);
 
-    //  Recargar todos los familiares actuales desde la BD
-    inscripcion.setFamiliares(socioRepository.getSociosByInscripcionId(id));
-
-    //  Recalcular cuota con la lista completa
-    inscripcion.recalcularCuota();
-
-    // Guardar cambios de cuota en la BD
-    inscripcionRepository.updateInscripcion(inscripcion);
-
-    // Preparar datos para la vista
-    model.addObject("inscripcion", inscripcion);
-    model.addObject("nuevoFamiliar", new Socio());
-    model.addObject("numAdultos", inscripcion.getNumAdultos());
-    model.addObject("numMenores", inscripcion.getNumMenores());
-    model.addObject("mensaje",
-        String.format("Familiar añadido correctamente. Cuota actualizada a: %.1f €", inscripcion.getCuota())
-    );
-    return model;
-}
 }

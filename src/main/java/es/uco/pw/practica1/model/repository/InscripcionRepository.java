@@ -2,8 +2,12 @@ package es.uco.pw.practica1.model.repository;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.PreparedStatement;
+import java.sql.Statement;
 import java.util.List;
 
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -51,26 +55,39 @@ public class InscripcionRepository extends AbstractRepository {
     }
 
     // Insertar nueva inscripción
-    public boolean addInscripcion(Inscripcion inscripcion) {
-    try {
-        String query = sqlQueries.getProperty("insert-inscripcion");
-        if (query != null) {
-            int result = jdbcTemplate.update(query,
-                inscripcion.getDni(),
-                inscripcion.getTipo().name(),
-                inscripcion.getCuota()
-            );
-            return result > 0;
-        } else {
-            System.err.println("❌ Query 'insert-inscripcion' no encontrada en sql.properties");
-            return false;
-        }
-    } catch (DataAccessException exception) {
-        System.err.println("⚠️ Error al insertar inscripción: " + exception.getMessage());
-        throw new RuntimeException("Error al insertar inscripción", exception);
-    }
-}
+   public boolean addInscripcion(Inscripcion inscripcion) {
+        try {
+            String query = sqlQueries.getProperty("insert-inscripcion");
+            if (query != null) {
+                KeyHolder keyHolder = new GeneratedKeyHolder();
 
+                int result = jdbcTemplate.update(connection -> {
+                    PreparedStatement ps = connection.prepareStatement(query, Statement.RETURN_GENERATED_KEYS);
+                    ps.setString(1, inscripcion.getDni());
+                    ps.setString(2, inscripcion.getTipo().name());
+                    ps.setDouble(3, inscripcion.getCuota());
+                    return ps;
+                }, keyHolder);
+
+                if (result > 0) {
+                    // ✅ Recuperar el ID generado
+                    Number generatedId = keyHolder.getKey();
+                    if (generatedId != null) {
+                        inscripcion.setId(generatedId.intValue());
+                    }
+                    return true;
+                } else {
+                    return false;
+                }
+            } else {
+                System.err.println("❌ Query 'insert-inscripcion' no encontrada en sql.properties");
+                return false;
+            }
+        } catch (DataAccessException exception) {
+            System.err.println("⚠️ Error al insertar inscripción: " + exception.getMessage());
+            throw new RuntimeException("Error al insertar inscripción", exception);
+        }
+    }
 
     // Obtener inscripción por ID (ahora incluye familiares)
     public Inscripcion getInscripcionById(int id) {
@@ -133,14 +150,5 @@ public class InscripcionRepository extends AbstractRepository {
         }
     }
 
-    // Obtener el máximo ID de inscripción
-    public int obtenerMaxId() {
-        try {
-            String query = "SELECT COALESCE(MAX(id), 0) FROM inscripcion";
-            return jdbcTemplate.queryForObject(query, Integer.class);
-        } catch (DataAccessException e) {
-            System.err.println("⚠️ Error al obtener el máximo ID: " + e.getMessage());
-            return 0; // Si no hay registros aún
-        }
-    }
+
 }

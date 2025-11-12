@@ -217,4 +217,23 @@ public class SocioRepository extends AbstractRepository {
             return java.util.Collections.emptyList();
         }
     }
+    /**
+     * Actualiza la inscripción asociada a un socio existente (vincula al familiar a otra inscripción).
+     *
+     * @param dni el DNI del socio a actualizar
+     * @param idInscripcion el nuevo ID de inscripción
+     * @return {@code true} si la actualización fue exitosa; {@code false} si no se encuentra la query
+     * @throws RuntimeException si ocurre un error de acceso a datos
+     */
+    public boolean actualizarIdInscripcionPorDni(String dni, int idInscripcion) {
+        try {
+            String sql = "UPDATE socio SET idInscripcion = ? WHERE dni = ?";
+            int result = jdbcTemplate.update(sql, idInscripcion, dni);
+            return result > 0;
+        } catch (DataAccessException exception) {
+            System.err.println("Unable to update idInscripcion for socio: " + exception.getMessage());
+            throw new RuntimeException("Error updating socio idInscripcion", exception);
+        }
+    }
+
 }
