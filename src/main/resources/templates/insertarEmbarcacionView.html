@@ -7,9 +7,17 @@
 <body>
     <h2>Registrar nueva embarcación</h2>
 
+    <!-- 🔔 Mensaje dinámico (éxito o error) -->
+    <div th:if="${mensaje}" 
+         th:text="${mensaje}"
+         th:style="${mensaje.startsWith('✅') ? 
+                   'border:1px solid green; background-color:#e6ffe6; color:#006600; padding:10px; margin-bottom:15px;' : 
+                   'border:1px solid red; background-color:#ffe6e6; color:#b30000; padding:10px; margin-bottom:15px;'}">
+    </div>
+
     <form th:action="@{/insertarEmbarcacion}" method="post" th:object="${embarcacion}">
-    <label>Matrícula:</label>
-    <input type="text" th:field="*{matricula}" pattern="[0-9]{4}[A-Za-z]{3}" title="4 números seguidos de 3 letras, ej: 1234ABC" required><br><br>
+        <label>Matrícula:</label>
+        <input type="text" th:field="*{matricula}" pattern="[0-9]{4}[A-Za-z]{3}" title="4 números seguidos de 3 letras, ej: 1234ABC" required><br><br>
 
         <label>Nombre:</label>
         <input type="text" th:field="*{nombre}" required><br><br>
@@ -17,7 +25,10 @@
         <label>Tipo:</label>
         <select th:field="*{tipo}" required>
             <option value="">Seleccione un tipo</option>
-            <option th:each="tipo : ${tiposBarco}" th:if="${tipo != T(es.uco.pw.practica1.model.domain.embarcaciones.TipoBarco).NONE}" th:value="${tipo}" th:text="${tipo}">
+            <option th:each="tipo : ${tiposBarco}" 
+                    th:if="${tipo != T(es.uco.pw.practica1.model.domain.embarcaciones.TipoBarco).NONE}" 
+                    th:value="${tipo}" 
+                    th:text="${tipo}">
             </option>
         </select><br><br>
 

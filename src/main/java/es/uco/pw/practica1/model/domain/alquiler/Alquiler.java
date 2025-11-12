@@ -13,10 +13,10 @@ public class Alquiler {
     private int numPersonas;
     private double precio;
 
-    // 🔹 Constructor vacío (necesario para Spring/Thymeleaf)
+    //  Constructor vacío (necesario para Spring/Thymeleaf)
     public Alquiler() {}
 
-    // 🔹 Constructor completo
+    //  Constructor completo
     public Alquiler(int id, String titular, String dniSocio, String matriculaEmbarcacion,
                     LocalDate fechaInicio, LocalDate fechaFin, int numPersonas) {
         this.id = id;
@@ -29,7 +29,7 @@ public class Alquiler {
         calcularPrecio();
     }
 
-    // 🔹 Constructor sin id (para nuevos registros)
+    //  Constructor sin id (para nuevos registros)
     public Alquiler(String titular, String dniSocio, String matriculaEmbarcacion,
                     LocalDate fechaInicio, LocalDate fechaFin, int numPersonas) {
         this(0, titular, dniSocio, matriculaEmbarcacion, fechaInicio, fechaFin, numPersonas);
