@@ -3,17 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <title>Insertar Alquiler</title>
-    <link rel="stylesheet" href="styles.css"> <!-- CSS externo -->
+    <link rel="stylesheet" href="styles.css"> <!-- (opcional) tu CSS -->
 </head>
 <body>
     <h1>Registrar nuevo alquiler</h1>
 
-    <!-- Formulario Thymeleaf -->
+    <!-- 🧾 Mensaje de resultado -->
+    <div th:if="${mensaje}">
+        <p th:text="${mensaje}" style="color: green; font-weight: bold;"></p>
+    </div>
+
+    <!-- 🧭 Formulario de registro -->
     <form th:action="@{/insertarAlquiler}" th:object="${alquiler}" method="post">
-        <div>
-            <label for="id">ID del Alquiler:</label>
-            <input type="number" id="id" th:field="*{id}" required />
-        </div>
 
         <div>
             <label for="titular">Titular:</label>
@@ -31,11 +32,29 @@
         </div>
 
         <div>
+            <label for="fechaInicio">Fecha de inicio:</label>
+            <input type="date" id="fechaInicio" th:field="*{fechaInicio}" required />
+        </div>
+
+        <div>
+            <label for="fechaFin">Fecha de fin:</label>
+            <input type="date" id="fechaFin" th:field="*{fechaFin}" required />
+        </div>
+
+        <div>
+            <label for="numPersonas">Número de personas:</label>
+            <input type="number" id="numPersonas" th:field="*{numPersonas}" min="1" required />
+        </div>
+
+        <div style="margin-top: 15px;">
             <button type="submit">Guardar Alquiler</button>
         </div>
     </form>
-    <div class="acciones">
+
+    <div class="acciones" style="margin-top: 20px;">
         <a href="/home">Volver al inicio</a>
+        <br>
+        <a href="/verAlquileres">Ver alquileres</a>
     </div>
 </body>
 </html>

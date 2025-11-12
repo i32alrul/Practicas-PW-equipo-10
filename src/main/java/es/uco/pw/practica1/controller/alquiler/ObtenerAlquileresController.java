@@ -14,14 +14,13 @@ public class ObtenerAlquileresController {
 
     public ObtenerAlquileresController(AlquilerRepository alquilerRepository) {
         this.alquilerRepository = alquilerRepository;
-        this.alquilerRepository.setSQLQueriesFileName("db/sql.properties");
     }
 
     @GetMapping("/verAlquileres")
     public ModelAndView obtenerAlquileres() {
         List<Alquiler> alquileres = alquilerRepository.obtenerAlquileres();
-        ModelAndView model = new ModelAndView("obtenerAlquileresView");
-        model.addObject("alquileres", alquileres);
-        return model;
+        ModelAndView mv = new ModelAndView("obtenerAlquileresView");
+        mv.addObject("alquileres", alquileres);
+        return mv;
     }
 }

@@ -17,7 +17,6 @@ public class InsertarAlquilerController {
         this.alquilerRepository = alquilerRepository;
     }
 
-    //  Método para mostrar el formulario
     @GetMapping("/insertarAlquiler")
     public ModelAndView mostrarFormulario() {
         ModelAndView mv = new ModelAndView("insertarAlquilerView");
@@ -25,22 +24,17 @@ public class InsertarAlquilerController {
         return mv;
     }
 
-    //  Método para procesar el formulario
     @PostMapping("/insertarAlquiler")
     public ModelAndView insertarAlquiler(@ModelAttribute("alquiler") Alquiler alquiler) {
         ModelAndView mv = new ModelAndView("insertarAlquilerView");
-
         try {
+            alquiler.calcularPrecio(); // calcula el precio antes de guardar
             boolean exito = alquilerRepository.addAlquiler(alquiler);
-            if (exito) {
-                mv.addObject("mensaje", " Alquiler insertado correctamente");
-            } else {
-                mv.addObject("mensaje", " No se ha podido insertar el alquiler (verifica los datos)");
-            }
+            mv.addObject("mensaje", exito ? "✅ Alquiler insertado correctamente. Precio: " + alquiler.getPrecio() + "€"
+                                          : "⚠️ No se pudo insertar el alquiler");
         } catch (Exception e) {
-            mv.addObject("mensaje", " Error al insertar el alquiler: " + e.getMessage());
+            mv.addObject("mensaje", "❌ Error al insertar: " + e.getMessage());
         }
-
         return mv;
     }
 }

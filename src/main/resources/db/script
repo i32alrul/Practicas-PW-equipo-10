@@ -46,10 +46,15 @@ CREATE TABLE IF NOT EXISTS `embarcacion` (
 );
 
 CREATE TABLE IF NOT EXISTS `alquiler` (
-    `id` INT(3) PRIMARY KEY,
+    `id` INT(3) NOT NULL AUTO_INCREMENT,
     `titular` VARCHAR(64) NOT NULL,
     `dniSocio` VARCHAR(64) NOT NULL,
-    `matriculaEmbarcacion` VARCHAR(64) NOT NULL
+    `matriculaEmbarcacion` VARCHAR(64) NOT NULL,
+    `fechaInicio` DATE NOT NULL,
+    `fechaFin` DATE NOT NULL,
+    `numPersonas` INT(3) NOT NULL,
+    `precio` DOUBLE NOT NULL,
+    PRIMARY KEY (`id`)
 );
 
 CREATE TABLE IF NOT EXISTS `reserva` (

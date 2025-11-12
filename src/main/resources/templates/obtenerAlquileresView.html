@@ -1,20 +1,14 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <title>Lista de Alquileres</title>
-</head>
-<body>
-<h1>Lista de Alquileres</h1>
-
-<p th:if="${#lists.isEmpty(alquileres)}">No hay alquileres registrados.</p>
-
 <table border="1" th:if="${!#lists.isEmpty(alquileres)}">
     <thead>
         <tr>
             <th>ID</th>
             <th>Titular</th>
             <th>DNI del Socio</th>
-            <th>Matrícula de la Embarcación</th>
+            <th>Matrícula</th>
+            <th>Fecha Inicio</th>
+            <th>Fecha Fin</th>
+            <th>Personas</th>
+            <th>Precio (€)</th>
         </tr>
     </thead>
     <tbody>
@@ -23,8 +17,10 @@
             <td th:text="${alquiler.titular}"></td>
             <td th:text="${alquiler.dniSocio}"></td>
             <td th:text="${alquiler.matriculaEmbarcacion}"></td>
+            <td th:text="${alquiler.fechaInicio}"></td>
+            <td th:text="${alquiler.fechaFin}"></td>
+            <td th:text="${alquiler.numPersonas}"></td>
+            <td th:text="${alquiler.precio}"></td>
         </tr>
     </tbody>
 </table>
-</body>
-</html>
