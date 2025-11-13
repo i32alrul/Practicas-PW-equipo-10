@@ -9,16 +9,17 @@
 }
 
 :root {
-    --primary-color: #ffffff;      /* Azul marino */
+    --primary-color: #003366;      /* Azul marino en lugar de blanco */
     --secondary-color: #0066cc;    /* Azul vivo */
     --accent-color: #ff9500;       /* Naranja/dorado */
     --light-bg: #f0f4f8;           /* Fondo claro */
     --dark-text: #1a1a1a;          /* Texto oscuro */
     --border-color: #ddd;          /* Bordes */
-    --success-color: #27ae60;       /* Verde éxito */
-    --error-color: #e74c3c;         /* Rojo error */
-    --warning-color: #f39c12;       /* Naranja advertencia */
+    --success-color: #27ae60;      /* Verde éxito */
+    --error-color: #e74c3c;        /* Rojo error */
+    --warning-color: #f39c12;      /* Naranja advertencia */
 }
+
 
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -451,6 +452,78 @@ a:hover {
     border-left-color: var(--accent-color);
     padding-left: 20px;
 }
+/* ============================================
+   BARRA DE NAVEGACIÓN HORIZONTAL
+   ============================================ */
+
+.header-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.top-nav {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    border-radius: 8px;
+    padding: 0.5rem;
+    margin-top: 15px;
+}
+
+.top-nav ul {
+    list-style: none;
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+}
+
+.top-nav li {
+    flex: 1;
+    min-width: 120px;
+}
+
+.top-nav a {
+    display: block;
+    color: white;
+    text-decoration: none;
+    padding: 0.75rem 1rem;
+    text-align: center;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+    font-weight: 500;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.top-nav a:hover {
+    background: rgba(255, 255, 255, 0.25);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    color: white;
+    text-decoration: none;
+}
+
+.top-nav a:active {
+    transform: translateY(0);
+}
+
+/* Responsive para la navegación horizontal */
+@media (max-width: 768px) {
+    .top-nav ul {
+        flex-direction: column;
+    }
+
+    .top-nav li {
+        min-width: 100%;
+    }
+    
+    .top-nav {
+        padding: 0.75rem;
+    }
+}
 
 /* ============================================
    DATOS REGISTRADOS
@@ -567,3 +640,6 @@ footer {
         min-width: auto;
     }
 }
+
+
+
