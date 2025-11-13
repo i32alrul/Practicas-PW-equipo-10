@@ -8,13 +8,24 @@
 </head>
 <body>
     <header>
-        <div class="container">
+        <div class="container header-container">
             <div class="logo-section">
-                <img src="/logo.svg" alt="Club Náutico Logo" style="height: 50px;">
-                <div>
-                    <h1>Club Náutico Profesional</h1>
-                </div>
+                <img src="/logo.svg" alt="Club Náutico Logo">
+                <h1>Club Náutico Profesional</h1>
             </div>
+            
+            <!-- Menú -->
+            <nav class="top-nav">
+                <ul>
+                    <li><a href="/home">Inicio</a></li>
+                    <li><a href="/obtenerSocios">Socios</a></li>
+                    <li><a href="/verPatrones">Patrones</a></li>
+                    <li><a href="/verInscripciones">Inscripciones</a></li>
+                    <li><a href="/verEmbarcaciones">Embarcaciones</a></li>
+                    <li><a href="/verAlquileres">Alquileres</a></li>
+                    <li><a href="/verReservas">Reservas</a></li>
+                </ul>
+            </nav>
         </div>
     </header>
 
@@ -27,40 +38,40 @@
                 <p>No hay embarcaciones registradas.</p>
             </div>
 
-            <table th:if="${!#lists.isEmpty(embarcaciones)}">>
-        <thead>
-            <tr>
-                <th>Matrícula</th>
-                <th>Nombre</th>
-                <th>Tipo</th>
-                <th>Dimensiones (m)</th>
-                <th>Número de plazas</th>
-                <th>Patrón</th>
-                <th>Acciones</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr th:each="embarcacion : ${embarcaciones}">
-                <td th:text="${embarcacion.matricula}">Matrícula</td>
-                <td th:text="${embarcacion.nombre}">Nombre</td>
-                <td th:text="${embarcacion.tipo}">Tipo</td>
-                <td th:text="${embarcacion.dimensiones}">Dimensiones</td>
-                <td th:text="${embarcacion.numPlazas}">Plazas</td>
-                <td th:text="${embarcacion.patron ?: 'No asignado'}">Patrón</td>
-                <td>
-                    <form th:action="@{/seleccionarEmbarcacion}" method="post" style="display:inline;">
-                        <input type="hidden" name="embarcacionMatricula" th:value="${embarcacion.matricula}" />
-                        <input type="submit" value="Asignar patrón" />
-                    </form>
-                    <form th:action="@{/eliminarEmbarcacion}" method="post" style="display:inline; margin-left:8px;">
-                        <input type="hidden" name="matricula" th:value="${embarcacion.matricula}" />
-                        <button type="submit">Eliminar</button>
-                    </form>
-                </td>
-            </tr>
-        </tbody>
-    </table>
+            <!-- Tabla responsiva -->
+            <div class="table-responsive" th:if="${!#lists.isEmpty(embarcaciones)}">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Matrícula</th>
+                            <th>Nombre</th>
+                            <th>Tipo</th>
+                            <th>Dimensiones (m)</th>
+                            <th>Número de plazas</th>
+                            <th>Patrón</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="embarcacion : ${embarcaciones}">
+                            <td th:text="${embarcacion.matricula}">Matrícula</td>
+                            <td th:text="${embarcacion.nombre}">Nombre</td>
+                            <td th:text="${embarcacion.tipo}">Tipo</td>
+                            <td th:text="${embarcacion.dimensiones}">Dimensiones</td>
+                            <td th:text="${embarcacion.numPlazas}">Plazas</td>
+                            <td th:text="${embarcacion.patron ?: 'No asignado'}">Patrón</td>
+                            <td>
+                                <form th:action="@{/eliminarEmbarcacion}" method="post">
+                                    <input type="hidden" name="matricula" th:value="${embarcacion.matricula}" />
+                                    <button type="submit">Eliminar</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
 
+            <!-- Acciones -->
             <div class="acciones">
                 <a href="/insertarEmbarcacion">➕ Registrar nueva embarcación</a>
                 <a href="/home">🏠 Volver al inicio</a>
