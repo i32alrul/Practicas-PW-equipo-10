@@ -31,7 +31,7 @@ public class EliminarPatronController {
         ModelAndView mv = new ModelAndView("resultadoEliminacionPatronView");
         System.out.println("DEBUG: eliminarPatron() called with dni=" + dni);
         try {
-            if (dni == null || dni.trim().isEmpty()) {
+            if (dni == null || dni.trim().isEmpty() || !esDniValido(dni.trim().toUpperCase())) {
                 mv.addObject("mensaje", "DNI inválido.");
                 return mv;
             }
@@ -53,4 +53,16 @@ public class EliminarPatronController {
         }
     }
 
+    /**
+     * Comprueba si el DNI es válido.
+     */
+    private boolean esDniValido(String dni) {
+        if (!dni.matches("\\d{8}[A-Z]")) {
+            return false;
+        }
+        String letras = "TRWAGMYFPDXBNJZSQVHLCKE";
+        int numero = Integer.parseInt(dni.substring(0, 8));
+        char letraEsperada = letras.charAt(numero % 23);
+        return dni.charAt(8) == letraEsperada;
+    }
 }

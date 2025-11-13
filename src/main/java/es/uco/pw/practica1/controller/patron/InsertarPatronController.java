@@ -1,7 +1,6 @@
 package es.uco.pw.practica1.controller.patron;
 
 import java.time.LocalDate;
-import java.util.regex.Pattern;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -18,10 +17,6 @@ import es.uco.pw.practica1.model.repository.PatronRepository;
  */
 @Controller
 public class InsertarPatronController {
-
-    private static final Pattern DNI_PATTERN = Pattern.compile("^[0-9]{8}[A-Z]$");
-    private static final int MIN_YEAR = 1940;
-    private static final int MAX_YEAR = 2007;
 
     private PatronRepository patronRepository;
 
@@ -71,20 +66,30 @@ public class InsertarPatronController {
         if (nombre != null) nombre = nombre.trim().toUpperCase();
         if (apellidos != null) apellidos = apellidos.trim().toUpperCase();
 
-        // Validar formato DNI: 8 números seguidos de una letra
-        if (dni == null || !DNI_PATTERN.matcher(dni).matches()) {
-            model.addAttribute("resultado", "DNI inválido. Debe tener 8 números seguidos de una letra (ej: 12345678A).");
+        // Pasar los datos al modelo para la vista
+        model.addAttribute("dni", dni);
+        model.addAttribute("nombre", nombre);
+        model.addAttribute("apellidos", apellidos);
+        model.addAttribute("fechaNacimiento", fechaNacimiento);
+        model.addAttribute("expiracionTituloPatron", expiracionTituloPatron);
+
+        // Validar que el DNI no esté vacío y sea válido
+        if (dni == null || dni.isEmpty() || !esDniValido(dni)) {
+            model.addAttribute("resultado", "Error: El DNI no es válido.");
+            model.addAttribute("tipoError", "dni");
             return "insertarPatronView";
         }
 
         // Validar apellidos: debe contener al menos dos palabras (dos apellidos)
         if (apellidos == null) {
             model.addAttribute("resultado", "Debe introducir al menos dos apellidos.");
+            model.addAttribute("tipoError", "otros");
             return "insertarPatronView";
         }
         String[] apellidosTokens = apellidos.trim().split("\\s+");
         if (apellidosTokens.length < 2) {
             model.addAttribute("resultado", "Debe introducir al menos dos apellidos separados por un espacio.");
+            model.addAttribute("tipoError", "otros");
             return "insertarPatronView";
         }
 
@@ -92,9 +97,24 @@ public class InsertarPatronController {
             LocalDate fechaNac = LocalDate.parse(fechaNacimiento);
             LocalDate fechaExp = LocalDate.parse(expiracionTituloPatron);
 
-            int year = fechaNac.getYear();
-            if (year < MIN_YEAR || year > MAX_YEAR) {
-                model.addAttribute("resultado", "Fecha de nacimiento inválida. El año debe estar entre " + MIN_YEAR + " y " + MAX_YEAR + ".");
+            // Validar que el patrón tenga edad válida
+            if (!esEdadValida(fechaNac)) {
+                model.addAttribute("resultado", "Error: El patrón debe ser mayor de 18 años y no haber nacido antes de 1940.");
+                model.addAttribute("tipoError", "otros");
+                return "insertarPatronView";
+            }
+
+            // Comprobar si ya existe un patrón con el mismo DNI
+            try {
+                if (patronRepository.existePatron(dni)) {
+                    model.addAttribute("resultado", "Error: El patrón con DNI " + dni + " ya existe.");
+                    model.addAttribute("tipoError", "dni");
+                    return "insertarPatronView";
+                }
+            } catch (Exception e) {
+                // Si hay un error comprobando existencia, lo tratamos como error general
+                model.addAttribute("resultado", "Error comprobando existencia del patrón: " + e.getMessage());
+                model.addAttribute("tipoError", "otros");
                 return "insertarPatronView";
             }
 
@@ -107,12 +127,47 @@ public class InsertarPatronController {
             );
 
             boolean exito = patronRepository.addPatron(patron);
-            model.addAttribute("resultado", exito ? "Patrón insertado correctamente" : "Error al insertar el patrón");
+            if (exito) {
+                model.addAttribute("resultado", "Patrón insertado correctamente");
+                model.addAttribute("tipoExito", true);
+            } else {
+                model.addAttribute("resultado", "Error al insertar el patrón");
+                model.addAttribute("tipoError", "otros");
+            }
 
         } catch (Exception e) {
             model.addAttribute("resultado", "Error: " + e.getMessage());
+            model.addAttribute("tipoError", "otros");
         }
 
         return "insertarPatronView";
+    }
+
+    /**
+     * Comprueba si el DNI es válido.
+     */
+    private boolean esDniValido(String dni) {
+        if (!dni.matches("\\d{8}[A-Z]")) {
+            return false;
+        }
+        String letras = "TRWAGMYFPDXBNJZSQVHLCKE";
+        int numero = Integer.parseInt(dni.substring(0, 8));
+        char letraEsperada = letras.charAt(numero % 23);
+        return dni.charAt(8) == letraEsperada;
+    }
+
+    /**
+     * Comprueba si la fecha de nacimiento corresponde a una persona mayor de 18 años
+     * y que no haya nacido antes de 1940.
+     */
+    private boolean esEdadValida(LocalDate fechaNacimiento) {
+        if (fechaNacimiento == null) {
+            return false;
+        }
+        // Mayor de 18 años
+        boolean mayor18 = fechaNacimiento.plusYears(18).isBefore(LocalDate.now());
+        // No nacido antes de 1940
+        boolean noAntes1940 = fechaNacimiento.getYear() >= 1940;
+        return mayor18 && noAntes1940;
     }
 }

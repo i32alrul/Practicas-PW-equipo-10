@@ -6,28 +6,70 @@
 </head>
 <body>
 <h2>Insertar Patrón</h2>
-<form th:action="@{/insertarPatron}" method="post">
-    <label>DNI:</label>
-    <input type="text" name="dni" pattern="[0-9]{8}[A-Za-z]" title="8 números seguidos de una letra, ej: 12345678A" required><br>
 
-    <label>Nombre:</label>
-    <input type="text" name="nombre" required><br>
+<!-- Mostrar error con lista de datos si hay error de DNI -->
+<div th:if="${tipoError == 'dni'}">
+    <h3 style="color: red;" th:text="${resultado}"></h3>
+    <h4>Datos introducidos:</h4>
+    <ul>
+        <li><strong>DNI:</strong> <span th:text="${dni}"></span></li>
+        <li><strong>Nombre:</strong> <span th:text="${nombre}"></span></li>
+        <li><strong>Apellidos:</strong> <span th:text="${apellidos}"></span></li>
+        <li><strong>Fecha de nacimiento:</strong> <span th:text="${fechaNacimiento}"></span></li>
+        <li><strong>Expiración título patrón:</strong> <span th:text="${expiracionTituloPatron}"></span></li>
+    </ul>
+    
+    <div class="acciones">
+        <a href="/insertarPatron">Volver al formulario</a> |
+        <a href="/verPatrones">Ver patrones</a> |
+        <a href="/home">Volver al inicio</a>
+    </div>
+</div>
 
-    <label>Apellidos:</label>
-    <input type="text" name="apellidos" required><br>
 
-    <label>Fecha de nacimiento:</label>
-    <input type="date" name="fechaNacimiento" required><br>
 
-    <label>Expiración título patrón:</label>
-    <input type="date" name="expiracionTituloPatron" required><br>
+<!-- Mostrar éxito con lista de datos registrados -->
+<div th:if="${tipoExito == true}">
+    <h3 style="color: green;" th:text="${resultado}"></h3>
+    <h4>Datos registrados:</h4>
+    <ul>
+        <li><strong>DNI:</strong> <span th:text="${dni}"></span></li>
+        <li><strong>Nombre:</strong> <span th:text="${nombre}"></span></li>
+        <li><strong>Apellidos:</strong> <span th:text="${apellidos}"></span></li>
+        <li><strong>Fecha de nacimiento:</strong> <span th:text="${fechaNacimiento}"></span></li>
+        <li><strong>Expiración título patrón:</strong> <span th:text="${expiracionTituloPatron}"></span></li>
+    </ul>
+    <div class="acciones">
+        <a href="/verPatrones">Ver patrones</a> |
+        <a href="/insertarPatron">Insertar otro patrón</a> |
+        <a href="/home">Volver al inicio</a>
+    </div>
+</div>
 
-    <button type="submit">Insertar</button>
-</form>
-        <div class="acciones">
-            <a href="/home">Volver al inicio</a>
-        </div>
+<!-- Formulario normal (solo si no hay error y no es éxito) -->
+<div th:if="${tipoError == null and tipoExito != true}">
+    <form th:action="@{/insertarPatron}" method="post">
+        <label>DNI:</label>
+        <input type="text" name="dni" pattern="[0-9]{8}[A-Za-z]" title="8 números seguidos de una letra, ej: 12345678A" required><br>
 
-<p th:text="${resultado}"></p>
+        <label>Nombre:</label>
+        <input type="text" name="nombre" required><br>
+
+        <label>Apellidos:</label>
+        <input type="text" name="apellidos" required><br>
+
+        <label>Fecha de nacimiento:</label>
+        <input type="date" name="fechaNacimiento" required><br>
+
+        <label>Expiración título patrón:</label>
+        <input type="date" name="expiracionTituloPatron" required><br>
+
+        <button type="submit">Insertar</button>
+    </form>
+    <div class="acciones">
+        <a href="/home">Volver al inicio</a>
+    </div>
+</div>
+
 </body>
 </html>
