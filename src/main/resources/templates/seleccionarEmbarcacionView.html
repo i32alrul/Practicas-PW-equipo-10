@@ -3,9 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <title>Seleccionar Embarcación</title>
+    <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-    <h2>Seleccionar embarcación para asignar patrón</h2>
+    <header>
+        <div class="container">
+            <div class="logo-section">
+                <img src="/logo.svg" alt="Club Náutico Logo" style="height: 50px;">
+                <div>
+                    <h1>Club Náutico Profesional</h1>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <h1>⛵ Seleccionar embarcación para asignar patrón</h1>
 
     <div th:if="${mensaje}" style="color: red;">
         <p th:text="${mensaje}"></p>
@@ -34,7 +48,14 @@
         <p>No hay embarcaciones disponibles.</p>
     </div>
 
-    <br>
-    <a href="/">Volver al inicio</a>
+        </div>
+    </main>
+
+    <footer>
+        <div class="acciones">
+            <a href="/home">🏠 Volver al inicio</a>
+        </div>
+        <p>&copy; 2024 Club Náutico Profesional. Todos los derechos reservados.</p>
+    </footer>
 </body>
 </html>

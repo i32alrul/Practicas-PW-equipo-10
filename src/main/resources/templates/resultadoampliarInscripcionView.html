@@ -3,18 +3,31 @@
 <head>
     <meta charset="UTF-8">
     <title>Resultado Ampliación de Inscripción</title>
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-    <h1>Resultado de la Ampliación de Inscripción</h1>
+    <header>
+        <div class="container">
+            <div class="logo-section">
+                <img src="/logo.svg" alt="Club Náutico Logo" style="height: 50px;">
+                <div>
+                    <h1>Club Náutico Profesional</h1>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <h1>👨‍👩‍👧‍👦 Resultado de la Ampliación de Inscripción</h1>
 
     <!-- Mensaje de resultado -->
-    <div th:if="${mensaje}">
+    <div th:if="${mensaje}" class="success-section">
         <p th:text="${mensaje}"></p>
     </div>
 
     <!-- Información del socio titular -->
-    <div th:if="${inscripcion != null}">
+    <div th:if="${inscripcion != null}" class="datos-registrados">
         <h2>Socio titular</h2>
         <p><strong>DNI:</strong> <span th:text="${inscripcion.dni}"></span></p>
         <p><strong>Tipo de inscripción:</strong> <span th:text="${inscripcion.tipo}"></span></p>
@@ -30,9 +43,16 @@
         </ul>
     </div>
 
-    <hr>
+        </div>
+    </main>
 
-    <a href="/verInscripciones">Volver al listado de inscripciones</a>
-    <a href="/ampliarInscripcion/{id}" th:href="@{/ampliarInscripcion/{id}(id=${inscripcion.id})}">Añadir otro familiar</a>
+    <footer>
+        <div class="acciones">
+            <a href="/obtenerInscripciones">📋 Volver al listado de inscripciones</a>
+            <a th:href="@{/ampliarInscripcion/{id}(id=${inscripcion.id})}" href="/ampliarInscripcion">➕ Añadir otro familiar</a>
+            <a href="/home">🏠 Volver al inicio</a>
+        </div>
+        <p>&copy; 2024 Club Náutico Profesional. Todos los derechos reservados.</p>
+    </footer>
 </body>
 </html>

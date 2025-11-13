@@ -2,47 +2,91 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Club Náutico - Gestión Web</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Club Náutico - Sistema de Gestión</title>
+    <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-    <h1>Club Náutico - Gestión Web</h1>
-    <p>Selecciona una funcionalidad:</p>
+    <header>
+        <div class="container">
+            <div class="logo-section">
+                <img src="/logo.svg" alt="Club Náutico Logo">
+                <div>
+                    <h1>Club Náutico Profesional</h1>
+                </div>
+            </div>
+        </div>
+    </header>
 
-    <h2>Gestión de socios</h2>
-    <ul>
-        <li><a href="/insertarSocio">Registrar socio</a></li>
-        <li><a href="/obtenerSocios">Ver socios</a></li>
-    </ul>
-        <h2>Gestión de patrones</h2>
-    <ul>
-        <li><a href="/insertarPatron">Registrar patron</a></li>
-        <li><a href="/verPatrones">Ver patrones</a></li>
-    </ul>
+    <main>
+        <div class="container">
+            <h1 style="color: #000000;">Bienvenido al Sistema de Gestión</h1>
+            <p style="font-size: 16px; color: #000000; margin-bottom: 40px;">
+                Administra todos los servicios del club náutico desde una interfaz moderna y segura
+            </p>
 
-    <h2>Gestión de inscripciones</h2>
-    <ul>
-        <li><a href="/ampliarInscripcion">Ampliar inscripción</a></li>
-        <li><a href="/verInscripciones">Ver inscripciones</a></li>
-    </ul>
+            <div class="menu-grid">
+                <!-- GESTIÓN DE SOCIOS -->
+                <div class="menu-card">
+                    <h3>👥 Gestión de Socios</h3>
+                    <ul>
+                        <li><a href="/insertarSocio">➕ Registrar nuevo socio</a></li>
+                        <li><a href="/obtenerSocios">📋 Ver lista de socios</a></li>
+                    </ul>
+                </div>
 
-    <h2>Gestión de embarcaciones</h2>
-    <ul>
-        <li><a href="/insertarEmbarcacion">Registrar embarcación</a></li>
-        <li><a href="/verEmbarcaciones">Ver embarcaciones</a></li>
-        <li><a href="/buscarEmbarcaciones">Buscar embarcaciones disponibles</a></li>
-    </ul>
+                <!-- GESTIÓN DE PATRONES -->
+                <div class="menu-card">
+                    <h3>⛵ Gestión de Patrones</h3>
+                    <ul>
+                        <li><a href="/insertarPatron">➕ Registrar patrón</a></li>
+                        <li><a href="/verPatrones">📋 Ver patrones</a></li>
+                    </ul>
+                </div>
 
-    <h2>Gestión de alquileres</h2>
-    <ul>
-        <li><a href="/insertarAlquiler">Crear alquiler</a></li>
-        <li><a href="/verAlquileres">Ver alquileres</a></li>
-    </ul>
+                <!-- GESTIÓN DE INSCRIPCIONES -->
+                <div class="menu-card">
+                    <h3>📝 Inscripciones</h3>
+                    <ul>
+                        <li><a href="/ampliarInscripcion">✏️ Ampliar inscripción</a></li>
+                        <li><a href="/verInscripciones">📋 Ver inscripciones</a></li>
+                    </ul>
+                </div>
 
-    <h2>Gestión de reservas</h2>
-    <ul>
-        <li><a href="/insertarReserva">Reservar actividad</a></li>
-        <li><a href="/verReservas">Ver reservas</a></li>
-    </ul>
+                <!-- GESTIÓN DE EMBARCACIONES -->
+                <div class="menu-card">
+                    <h3>🚤 Embarcaciones</h3>
+                    <ul>
+                        <li><a href="/insertarEmbarcacion">➕ Registrar embarcación</a></li>
+                        <li><a href="/verEmbarcaciones">📋 Ver embarcaciones</a></li>
+                        <li><a href="/buscarEmbarcaciones">🔍 Buscar disponibles</a></li>
+                    </ul>
+                </div>
+
+                <!-- GESTIÓN DE ALQUILERES -->
+                <div class="menu-card">
+                    <h3>🎟️ Alquileres</h3>
+                    <ul>
+                        <li><a href="/insertarAlquiler">➕ Crear alquiler</a></li>
+                        <li><a href="/verAlquileres">📋 Ver alquileres</a></li>
+                    </ul>
+                </div>
+
+                <!-- GESTIÓN DE RESERVAS -->
+                <div class="menu-card">
+                    <h3>🗓️ Reservas</h3>
+                    <ul>
+                        <li><a href="/insertarReserva">➕ Reservar actividad</a></li>
+                        <li><a href="/verReservas">📋 Ver reservas</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2024 Club Náutico Profesional. Todos los derechos reservados.</p>
+    </footer>
 </body>
 </html>
 

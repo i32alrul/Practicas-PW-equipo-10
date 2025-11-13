@@ -3,9 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <title>Asignar Patrón</title>
+    <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-    <h2>Asignar patrón a embarcación</h2>
+    <header>
+        <div class="container">
+            <div class="logo-section">
+                <img src="/logo.svg" alt="Club Náutico Logo" style="height: 50px;">
+                <div>
+                    <h1>Club Náutico Profesional</h1>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <h1>⛵ Asignar patrón a embarcación</h1>
 
     <div th:if="${mensaje}" style="color: red;">
         <p th:text="${mensaje}"></p>
@@ -40,8 +54,15 @@
         <p>No hay patrones disponibles.</p>
     </div>
 
-    <br>
-    <a href="/asignarPatronEmbarcacion">Volver a seleccionar embarcación</a><br>
-    <a href="/">Volver al inicio</a>
+        </div>
+    </main>
+
+    <footer>
+        <div class="acciones">
+            <a href="/asignarPatronEmbarcacion">🔄 Volver a seleccionar embarcación</a>
+            <a href="/home">🏠 Volver al inicio</a>
+        </div>
+        <p>&copy; 2024 Club Náutico Profesional. Todos los derechos reservados.</p>
+    </footer>
 </body>
 </html>

@@ -4,10 +4,24 @@
 <head>
     <meta charset="UTF-8">
     <title>Obtener Inscripciones</title>
+    <link rel="stylesheet" href="/styles.css">
 </head>
 
 <body>
-    <h1>Lista de Inscripciones</h1>
+    <header>
+        <div class="container">
+            <div class="logo-section">
+                <img src="/logo.svg" alt="Club Náutico Logo" style="height: 50px;">
+                <div>
+                    <h1>Club Náutico Profesional</h1>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <h1>📋 Lista de Inscripciones</h1>
 
     <!-- Si la lista está vacía -->
     <p th:if="${#lists.isEmpty(inscripciones)}">No hay inscripciones disponibles.</p>
@@ -31,8 +45,15 @@
             </tr>
         </tbody>
     </table>
-    <div class="acciones">
-        <a href="/home">Volver al inicio</a>
+        </div>
+    </main>
+
+    <footer>
+        <div class="acciones">
+            <a href="/home">🏠 Volver al inicio</a>
+        </div>
+        <p>&copy; 2024 Club Náutico Profesional. Todos los derechos reservados.</p>
+    </footer>
 </body>
 
 </html>

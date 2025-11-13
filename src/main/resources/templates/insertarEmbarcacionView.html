@@ -2,10 +2,25 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Registrar Embarcación</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar Embarcación - Club Náutico</title>
+    <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-    <h2>Registrar nueva embarcación</h2>
+    <header>
+        <div class="container">
+            <div class="logo-section">
+                <img src="/logo.svg" alt="Club Náutico Logo" style="height: 50px;">
+                <div>
+                    <h1>Club Náutico Profesional</h1>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <h1>🚤 Registrar Nueva Embarcación</h1>
 
     <!-- 🔔 Mensaje dinámico (éxito o error) -->
     <div th:if="${mensaje}" 
@@ -44,7 +59,15 @@
         <input type="submit" value="Registrar embarcación">
     </form>
 
-    <br>
-    <a href="/">Volver al inicio</a>
+            <div class="acciones">
+                <a href="/verEmbarcaciones">📋 Ver embarcaciones</a>
+                <a href="/home">🏠 Volver al inicio</a>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2024 Club Náutico Profesional. Todos los derechos reservados.</p>
+    </footer>
 </body>
 </html>

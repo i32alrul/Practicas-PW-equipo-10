@@ -3,15 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <title>Resultado - Registrar Embarcación</title>
+    <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-    <h2>Resultado del registro de embarcación</h2>
+    <header>
+        <div class="container">
+            <div class="logo-section">
+                <img src="/logo.svg" alt="Club Náutico Logo" style="height: 50px;">
+                <div>
+                    <h1>Club Náutico Profesional</h1>
+                </div>
+            </div>
+        </div>
+    </header>
 
-    <div>
+    <main>
+        <div class="container">
+            <h1>✅ Resultado del registro de embarcación</h1>
+
+    <div class="success-section">
         <h3 th:text="${mensaje}">Mensaje del resultado</h3>
     </div>
 
-    <div th:if="${embarcacion != null}">
+    <div th:if="${embarcacion != null}" class="datos-registrados">
         <h4>Datos de la embarcación:</h4>
         <p><strong>Matrícula:</strong> <span th:text="${embarcacion.matricula}">Matrícula</span></p>
         <p><strong>Nombre:</strong> <span th:text="${embarcacion.nombre}">Nombre</span></p>
@@ -21,8 +35,18 @@
         <p><strong>Patrón:</strong> <span th:text="${embarcacion.patron ?: 'No asignado'}">Patrón</span></p>
     </div>
 
-    <br>
-    <a href="/insertarEmbarcacion">Registrar otra embarcación</a>
+        </div>
+    </main>
+
+    <footer>
+        <div class="acciones">
+            <a href="/insertarEmbarcacion">➕ Registrar otra embarcación</a>
+            <a href="/home">🏠 Volver al inicio</a>
+        </div>
+        <p>&copy; 2024 Club Náutico Profesional. Todos los derechos reservados.</p>
+    </footer>
+</body>
+</html>
     <br><br>
     <a href="/">Volver al inicio</a>
 </body>

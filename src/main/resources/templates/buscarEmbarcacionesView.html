@@ -2,10 +2,25 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Buscar Embarcaciones Disponibles</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buscar Embarcaciones - Club Náutico</title>
+    <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-    <h1>Embarcaciones disponibles</h1>
+    <header>
+        <div class="container">
+            <div class="logo-section">
+                <img src="/logo.svg" alt="Club Náutico Logo" style="height: 50px;">
+                <div>
+                    <h1>Club Náutico Profesional</h1>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <h1>🔍 Buscar Embarcaciones Disponibles</h1>
 
     <form action="/buscarEmbarcaciones" method="get">
         <label for="tipo">Filtrar por tipo:</label>
@@ -42,11 +57,21 @@
         </tbody>
     </table>
 
-    <p th:if="${embarcaciones == null or #lists.isEmpty(embarcaciones)}">
-        No se encontraron embarcaciones.
-    </p>
+            <div th:if="${embarcaciones == null or #lists.isEmpty(embarcaciones)}" class="info-section">
+                <h3>ℹ️ Sin resultados</h3>
+                <p>No se encontraron embarcaciones que coincidan con tu búsqueda.</p>
+            </div>
 
-    <br/>
-    <a href="/">Volver al inicio</a>
+            <div class="acciones">
+                <a href="/buscarEmbarcaciones">🔄 Nueva búsqueda</a>
+                <a href="/verEmbarcaciones">📋 Ver todas</a>
+                <a href="/home">🏠 Volver al inicio</a>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2024 Club Náutico Profesional. Todos los derechos reservados.</p>
+    </footer>
 </body>
 </html>

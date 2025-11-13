@@ -3,18 +3,31 @@
 <head>
     <meta charset="UTF-8">
     <title>Resultado Inserción Socio</title>
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-    <h1>Resultado de la Inserción</h1>
+    <header>
+        <div class="container">
+            <div class="logo-section">
+                <img src="/logo.svg" alt="Club Náutico Logo" style="height: 50px;">
+                <div>
+                    <h1>Club Náutico Profesional</h1>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <h1>✅ Resultado de la Inserción</h1>
 
     <!-- Mensaje de éxito o error -->
-    <div th:if="${mensaje}" class="mensaje">
+    <div th:if="${mensaje}" class="success-section">
         <p th:text="${mensaje}"></p>
     </div>
 
     <!-- Datos del socio insertado -->
-    <div th:if="${socio != null}" class="datos-socio">
+    <div th:if="${socio != null}" class="datos-registrados">
         <h2>Datos del socio</h2>
         <p><strong>DNI:</strong> <span th:text="${socio.dni}"></span></p>
         <p><strong>Nombre:</strong> <span th:text="${socio.nombre}"></span></p>
@@ -26,16 +39,19 @@
         <p><strong>ID de inscripción:</strong> <span th:text="${socio.idInscripcion}"></span></p>
     </div>
 
-    <hr>
+        </div>
+    </main>
 
-    <!-- Botones de navegación -->
-    <div class="acciones">
-        <a href="/insertarSocio">Volver al formulario</a>
-        <a href="/obtenerSocios">Ver todos los socios</a>
-        <a href="/verInscripciones">Ver todas las inscripciones</a>
-        <a href="/ampliarInscripcion/{id}">Ampliar inscripcion</a>
-        
-    </div>
+    <footer>
+        <!-- Botones de navegación -->
+        <div class="acciones">
+            <a href="/insertarSocio">➕ Volver al formulario</a>
+            <a href="/obtenerSocios">👥 Ver todos los socios</a>
+            <a href="/obtenerInscripciones">📋 Ver todas las inscripciones</a>
+            <a href="/home">🏠 Volver al inicio</a>
+        </div>
+        <p>&copy; 2024 Club Náutico Profesional. Todos los derechos reservados.</p>
+    </footer>
 </body>
 </html>
 

@@ -2,74 +2,132 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Insertar Patrón</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar Patrón - Club Náutico</title>
+    <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-<h2>Insertar Patrón</h2>
+    <header>
+        <div class="container">
+            <div class="logo-section">
+                <img src="/logo.svg" alt="Club Náutico Logo" style="height: 50px;">
+                <div>
+                    <h1>Club Náutico Profesional</h1>
+                </div>
+            </div>
+        </div>
+    </header>
 
-<!-- Mostrar error con lista de datos si hay error de DNI -->
-<div th:if="${tipoError == 'dni'}">
-    <h3 style="color: red;" th:text="${resultado}"></h3>
-    <h4>Datos introducidos:</h4>
-    <ul>
-        <li><strong>DNI:</strong> <span th:text="${dni}"></span></li>
-        <li><strong>Nombre:</strong> <span th:text="${nombre}"></span></li>
-        <li><strong>Apellidos:</strong> <span th:text="${apellidos}"></span></li>
-        <li><strong>Fecha de nacimiento:</strong> <span th:text="${fechaNacimiento}"></span></li>
-        <li><strong>Expiración título patrón:</strong> <span th:text="${expiracionTituloPatron}"></span></li>
-    </ul>
-    
+    <main>
+        <div class="container">
+            <h1>⛵ Registrar Nuevo Patrón</h1>
+
+            <!-- Mostrar éxito con lista de datos registrados -->
+            <div th:if="${tipoExito == true}" class="success-section">
+                <h3>✅ Patrón Registrado Correctamente</h3>
+                <div class="datos-registrados">
+                    <ul>
+                        <li><strong>DNI:</strong> <span th:text="${dni}"></span></li>
+                        <li><strong>Nombre:</strong> <span th:text="${nombre}"></span></li>
+                        <li><strong>Apellidos:</strong> <span th:text="${apellidos}"></span></li>
+                        <li><strong>Fecha de Nacimiento:</strong> <span th:text="${fechaNacimiento}"></span></li>
+                        <li><strong>Expiración Título Patrón:</strong> <span th:text="${expiracionTituloPatron}"></span></li>
+                    </ul>
+                </div>
+                <div class="acciones">
+                    <a href="/verPatrones">📋 Ver patrones</a>
+                    <a href="/insertarPatron">➕ Registrar otro patrón</a>
+                    <a href="/home">🏠 Volver al inicio</a>
+                </div>
+            </div>
+
+            <!-- Mostrar error con lista de datos si hay error de DNI -->
+            <div th:if="${tipoError == 'dni'}" class="error-section">
+                <h3>❌ Error: DNI Duplicado o Inválido</h3>
+                <p th:text="${resultado}" style="margin-top: 10px;"></p>
+                <h4 style="margin-top: 20px;">Datos introducidos:</h4>
+                <div class="datos-registrados">
+                    <ul>
+                        <li><strong>DNI:</strong> <span th:text="${dni}"></span></li>
+                        <li><strong>Nombre:</strong> <span th:text="${nombre}"></span></li>
+                        <li><strong>Apellidos:</strong> <span th:text="${apellidos}"></span></li>
+                        <li><strong>Fecha de Nacimiento:</strong> <span th:text="${fechaNacimiento}"></span></li>
+                        <li><strong>Expiración Título Patrón:</strong> <span th:text="${expiracionTituloPatron}"></span></li>
+                    </ul>
+                </div>
+                <div class="acciones">
+                    <a href="/insertarPatron">✏️ Volver al formulario</a>
+                    <a href="/verPatrones">📋 Ver patrones</a>
+                    <a href="/home">🏠 Volver al inicio</a>
+                </div>
+            </div>
+
+
+<!-- Mostrar error para otros casos -->
+<div th:if="${tipoError != 'dni' and tipoError != null}" class="error-section">
+    <h3>❌ Error en el Registro</h3>
+    <p th:text="${resultado}" style="margin-top: 10px;"></p>
+    <h4 style="margin-top: 20px;">Datos introducidos:</h4>
+    <div class="datos-registrados">
+        <ul>
+            <li><strong>DNI:</strong> <span th:text="${dni}"></span></li>
+            <li><strong>Nombre:</strong> <span th:text="${nombre}"></span></li>
+            <li><strong>Apellidos:</strong> <span th:text="${apellidos}"></span></li>
+            <li><strong>Fecha de Nacimiento:</strong> <span th:text="${fechaNacimiento}"></span></li>
+            <li><strong>Expiración Título Patrón:</strong> <span th:text="${expiracionTituloPatron}"></span></li>
+        </ul>
+    </div>
     <div class="acciones">
-        <a href="/insertarPatron">Volver al formulario</a> |
-        <a href="/verPatrones">Ver patrones</a> |
-        <a href="/home">Volver al inicio</a>
+        <a href="/insertarPatron">✏️ Volver al formulario</a>
+        <a href="/verPatrones">📋 Ver patrones</a>
+        <a href="/home">🏠 Volver al inicio</a>
     </div>
 </div>
 
-
-
-<!-- Mostrar éxito con lista de datos registrados -->
-<div th:if="${tipoExito == true}">
-    <h3 style="color: green;" th:text="${resultado}"></h3>
-    <h4>Datos registrados:</h4>
-    <ul>
-        <li><strong>DNI:</strong> <span th:text="${dni}"></span></li>
-        <li><strong>Nombre:</strong> <span th:text="${nombre}"></span></li>
-        <li><strong>Apellidos:</strong> <span th:text="${apellidos}"></span></li>
-        <li><strong>Fecha de nacimiento:</strong> <span th:text="${fechaNacimiento}"></span></li>
-        <li><strong>Expiración título patrón:</strong> <span th:text="${expiracionTituloPatron}"></span></li>
-    </ul>
-    <div class="acciones">
-        <a href="/verPatrones">Ver patrones</a> |
-        <a href="/insertarPatron">Insertar otro patrón</a> |
-        <a href="/home">Volver al inicio</a>
-    </div>
-</div>
 
 <!-- Formulario normal (solo si no hay error y no es éxito) -->
 <div th:if="${tipoError == null and tipoExito != true}">
     <form th:action="@{/insertarPatron}" method="post">
-        <label>DNI:</label>
-        <input type="text" name="dni" pattern="[0-9]{8}[A-Za-z]" title="8 números seguidos de una letra, ej: 12345678A" required><br>
+        <div class="form-group">
+            <label for="dni">DNI:</label>
+            <input type="text" id="dni" name="dni" pattern="[0-9]{8}[A-Za-z]" 
+                   title="8 números seguidos de una letra (ej: 12345678A)" required>
+        </div>
 
-        <label>Nombre:</label>
-        <input type="text" name="nombre" required><br>
+        <div class="form-group">
+            <label for="nombre">Nombre:</label>
+            <input type="text" id="nombre" name="nombre" required>
+        </div>
 
-        <label>Apellidos:</label>
-        <input type="text" name="apellidos" required><br>
+        <div class="form-group">
+            <label for="apellidos">Apellidos:</label>
+            <input type="text" id="apellidos" name="apellidos" 
+                   title="Ingrese al menos dos apellidos" required>
+        </div>
 
-        <label>Fecha de nacimiento:</label>
-        <input type="date" name="fechaNacimiento" required><br>
+        <div class="form-group">
+            <label for="fechaNacimiento">Fecha de Nacimiento:</label>
+            <input type="date" id="fechaNacimiento" name="fechaNacimiento" required>
+        </div>
 
-        <label>Expiración título patrón:</label>
-        <input type="date" name="expiracionTituloPatron" required><br>
+        <div class="form-group">
+            <label for="expiracionTituloPatron">Expiración Título Patrón:</label>
+            <input type="date" id="expiracionTituloPatron" name="expiracionTituloPatron" required>
+        </div>
 
-        <button type="submit">Insertar</button>
+        <button type="submit" class="btn">📝 Registrar Patrón</button>
     </form>
+
     <div class="acciones">
-        <a href="/home">Volver al inicio</a>
+        <a href="/home">🏠 Volver al inicio</a>
+        <a href="/verPatrones">📋 Ver patrones</a>
     </div>
 </div>
+        </div>
+    </main>
 
+    <footer>
+        <p>&copy; 2024 Club Náutico Profesional. Todos los derechos reservados.</p>
+    </footer>
 </body>
 </html>

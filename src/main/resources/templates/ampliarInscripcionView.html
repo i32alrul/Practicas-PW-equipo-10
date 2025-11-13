@@ -3,10 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <title>Ampliar Inscripción</title>
-    <link rel="stylesheet" href="/styles.css"> <!-- CSS externo -->
+    <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-    <h1>Ampliar Inscripción</h1>
+    <header>
+        <div class="container">
+            <div class="logo-section">
+                <img src="/logo.svg" alt="Club Náutico Logo" style="height: 50px;">
+                <div>
+                    <h1>Club Náutico Profesional</h1>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <h1>👨‍👩‍👧‍👦 Ampliar Inscripción</h1>
 
     <!-- Mensajes -->
     <div th:if="${mensaje}">
@@ -16,13 +29,12 @@
     <!-- 🔍 Formulario para buscar inscripción -->
     <h3>Buscar inscripción por ID</h3>
     <form action="/buscarInscripcion" method="post">
-        <label for="id">ID de inscripción:</label>
-        <input type="number" id="id" name="id" required />
-        <button type="submit">Buscar</button>
-    </form>
-        <div class="acciones">
-            <a href="/home">Volver al inicio</a>
+        <div class="form-group">
+            <label for="id">ID de inscripción:</label>
+            <input type="number" id="id" name="id" required />
+            <button type="submit">Buscar</button>
         </div>
+    </form>
 
     <hr>
 
@@ -68,22 +80,22 @@
         <form th:action="@{'/ampliarInscripcion/' + ${inscripcion.id}}" 
               th:object="${nuevoFamiliar}" method="post">
 
-            <div>
+            <div class="form-group">
                 <label for="dni">DNI:</label>
                 <input type="text" id="dni" th:field="*{dni}" required />
             </div>
 
-            <div>
+            <div class="form-group">
                 <label for="nombre">Nombre:</label>
                 <input type="text" id="nombre" th:field="*{nombre}" required />
             </div>
 
-            <div>
+            <div class="form-group">
                 <label for="apellidos">Apellidos:</label>
                 <input type="text" id="apellidos" th:field="*{apellidos}" required />
             </div>
 
-            <div>
+            <div class="form-group">
                 <label for="fechaNacimiento">Fecha de nacimiento:</label>
                 <input type="date" id="fechaNacimiento" th:field="*{fechaNacimiento}" required />
             </div>
@@ -93,11 +105,15 @@
             </div>
         </form>
 
-        <hr>
-
-        <div class="acciones">
-            <a href="/home">Volver al inicio</a>
         </div>
-    </div>
+    </main>
+
+    <footer>
+        <div class="acciones">
+            <a href="/home">🏠 Volver al inicio</a>
+            <a href="/obtenerInscripciones">📋 Ver inscripciones</a>
+        </div>
+        <p>&copy; 2024 Club Náutico Profesional. Todos los derechos reservados.</p>
+    </footer>
 </body>
 </html>

@@ -2,14 +2,32 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Lista de Embarcaciones</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Embarcaciones - Club Náutico</title>
+    <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-    <h2>Lista de Embarcaciones</h2>
+    <header>
+        <div class="container">
+            <div class="logo-section">
+                <img src="/logo.svg" alt="Club Náutico Logo" style="height: 50px;">
+                <div>
+                    <h1>Club Náutico Profesional</h1>
+                </div>
+            </div>
+        </div>
+    </header>
 
-    <p th:if="${#lists.isEmpty(embarcaciones)}">No hay embarcaciones registradas.</p>
+    <main>
+        <div class="container">
+            <h1>🚤 Flota de Embarcaciones</h1>
 
-    <table border="1" th:if="${!#lists.isEmpty(embarcaciones)}">
+            <div th:if="${#lists.isEmpty(embarcaciones)}" class="info-section">
+                <h3>ℹ️ Sin registros</h3>
+                <p>No hay embarcaciones registradas.</p>
+            </div>
+
+            <table th:if="${!#lists.isEmpty(embarcaciones)}">>
         <thead>
             <tr>
                 <th>Matrícula</th>
@@ -43,9 +61,15 @@
         </tbody>
     </table>
 
-    <br>
-    <a href="/insertarEmbarcacion">Registrar nueva embarcación</a>
-    <br><br>
-    <a href="/">Volver al inicio</a>
+            <div class="acciones">
+                <a href="/insertarEmbarcacion">➕ Registrar nueva embarcación</a>
+                <a href="/home">🏠 Volver al inicio</a>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2024 Club Náutico Profesional. Todos los derechos reservados.</p>
+    </footer>
 </body>
 </html>

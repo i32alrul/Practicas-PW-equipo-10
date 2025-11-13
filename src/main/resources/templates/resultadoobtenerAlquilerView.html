@@ -3,9 +3,35 @@
 <head>
     <meta charset="UTF-8">
     <title>Resultado Inserción Alquiler</title>
+    <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-    <h2 th:text="${mensaje}">Resultado</h2>
-    <a href="/obtenerAlquileres">Volver al listado de alquileres</a>
+    <header>
+        <div class="container">
+            <div class="logo-section">
+                <img src="/logo.svg" alt="Club Náutico Logo" style="height: 50px;">
+                <div>
+                    <h1>Club Náutico Profesional</h1>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <h1>✅ Resultado de Inserción</h1>
+            <div class="success-section">
+                <h2 th:text="${mensaje}">Resultado</h2>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="acciones">
+            <a href="/obtenerAlquileres">📋 Volver al listado de alquileres</a>
+            <a href="/home">🏠 Volver al inicio</a>
+        </div>
+        <p>&copy; 2024 Club Náutico Profesional. Todos los derechos reservados.</p>
+    </footer>
 </body>
 </html>

@@ -1,14 +1,33 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>Lista de Socios</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Socios - Club Náutico</title>
+    <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-<h1>Lista de Socios</h1>
+    <header>
+        <div class="container">
+            <div class="logo-section">
+                <img src="/logo.svg" alt="Club Náutico Logo" style="height: 50px;">
+                <div>
+                    <h1>Club Náutico Profesional</h1>
+                </div>
+            </div>
+        </div>
+    </header>
 
-<p th:if="${#lists.isEmpty(socios)}">No hay socios registrados.</p>
+    <main>
+        <div class="container">
+            <h1>👥 Lista de Socios</h1>
 
-<table border="1" th:if="${!#lists.isEmpty(socios)}">
+            <div th:if="${#lists.isEmpty(socios)}" class="info-section">
+                <h3>ℹ️ Sin registros</h3>
+                <p>No hay socios registrados en el sistema.</p>
+            </div>
+
+            <table th:if="${!#lists.isEmpty(socios)}">
     <thead>
         <tr>
             <th>DNI</th>
@@ -33,9 +52,16 @@
             <td th:text="${socio.tipo_patron_embarcacion}"></td>
         </tr>
     </tbody>
-</table>
-    <div class="acciones">
-        <a href="/home">Volver al inicio</a>
-    </div>
+    </table>
+            <div class="acciones">
+                <a href="/insertarSocio">➕ Registrar nuevo socio</a>
+                <a href="/home">🏠 Volver al inicio</a>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2024 Club Náutico Profesional. Todos los derechos reservados.</p>
+    </footer>
 </body>
 </html>
