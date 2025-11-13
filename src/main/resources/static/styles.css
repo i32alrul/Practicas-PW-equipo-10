@@ -390,6 +390,14 @@ a:hover {
 .acciones a:nth-child(2n):hover {
     background: #ff8800;
 }
+.acciones.centradas {
+    justify-content: center;
+    text-align: center;
+}
+
+.acciones.centradas a {
+    margin: 5px;
+}
 
 /* ============================================
    GRID DE INICIO
