@@ -9,17 +9,16 @@
 }
 
 :root {
-    --primary-color: #003366;      /* Azul marino en lugar de blanco */
+    --primary-color: #003366;      /* Azul marino */
     --secondary-color: #0066cc;    /* Azul vivo */
     --accent-color: #ff9500;       /* Naranja/dorado */
     --light-bg: #f0f4f8;           /* Fondo claro */
     --dark-text: #1a1a1a;          /* Texto oscuro */
-    --border-color: #ddd;          /* Bordes */
+    --border-color: #ddd;           /* Bordes */
     --success-color: #27ae60;      /* Verde éxito */
     --error-color: #e74c3c;        /* Rojo error */
     --warning-color: #f39c12;      /* Naranja advertencia */
 }
-
 
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -37,7 +36,6 @@ header {
     color: white;
     padding: 20px 0;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-    position: sticky;
     top: 0;
     z-index: 100;
 }
@@ -60,6 +58,7 @@ header .container {
 .logo-section img {
     height: 60px;
     width: auto;
+    max-width: 100%;
 }
 
 .logo-section h1 {
@@ -81,7 +80,8 @@ header .container {
 .container {
     max-width: 1200px;
     margin: 0 auto;
-    padding: 0 20px;
+    padding: 0 10px;
+    width: 100%;
 }
 
 main {
@@ -170,10 +170,7 @@ textarea {
     transition: all 0.3s ease;
 }
 
-input[type="text"]:focus,
-input[type="email"]:focus,
-input[type="date"]:focus,
-input[type="number"]:focus,
+input:focus,
 select:focus,
 textarea:focus {
     border-color: var(--secondary-color);
@@ -452,6 +449,7 @@ a:hover {
     border-left-color: var(--accent-color);
     padding-left: 20px;
 }
+
 /* ============================================
    BARRA DE NAVEGACIÓN HORIZONTAL
    ============================================ */
@@ -502,27 +500,6 @@ a:hover {
     background: rgba(255, 255, 255, 0.25);
     transform: translateY(-2px);
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-    color: white;
-    text-decoration: none;
-}
-
-.top-nav a:active {
-    transform: translateY(0);
-}
-
-/* Responsive para la navegación horizontal */
-@media (max-width: 768px) {
-    .top-nav ul {
-        flex-direction: column;
-    }
-
-    .top-nav li {
-        min-width: 100%;
-    }
-    
-    .top-nav {
-        padding: 0.75rem;
-    }
 }
 
 /* ============================================
@@ -577,6 +554,7 @@ footer {
    RESPONSIVE
    ============================================ */
 
+/* Tablets y móviles medianos */
 @media (max-width: 768px) {
     header .container {
         flex-direction: column;
@@ -584,62 +562,43 @@ footer {
         gap: 10px;
     }
 
-    h1 {
-        font-size: 24px;
-    }
-
-    h2 {
-        font-size: 20px;
-    }
+    h1 { font-size: 24px; }
+    h2 { font-size: 20px; }
 
     .menu-grid {
         grid-template-columns: 1fr;
     }
 
-    form {
-        max-width: 100%;
-    }
+    form { max-width: 100%; }
 
-    table {
-        font-size: 12px;
-    }
-
-    th, td {
-        padding: 8px;
-    }
+    table { font-size: 12px; }
+    th, td { padding: 8px; }
 
     .acciones {
         flex-direction: column;
     }
 
-    .acciones a {
-        width: 100%;
-        text-align: center;
-    }
+    .acciones a { width: 100%; text-align: center; }
+
+    .top-nav ul { flex-direction: column; }
+    .top-nav li { min-width: 100%; }
+    .top-nav a { padding: 0.75rem; }
 }
 
-@media (max-width: 480px) {
-    h1 {
-        font-size: 20px;
-    }
-
-    h2 {
-        font-size: 16px;
-    }
-
-    form {
-        padding: 20px;
-    }
-
-    .datos-registrados li {
-        flex-direction: column;
-        gap: 5px;
-    }
-
-    .datos-registrados strong {
-        min-width: auto;
-    }
+/* Móviles pequeños */
+@media (max-width: 500px) {
+    .menu-grid { gap: 15px; }
+    .menu-card { padding: 15px; }
+    .menu-card h3 { font-size: 16px; }
+    .menu-card a { padding: 8px 12px; font-size: 14px; }
 }
 
-
-
+/* Móviles muy pequeños */
+@media (max-width: 400px) {
+    h1 { font-size: 18px; }
+    h2 { font-size: 14px; }
+    h3 { font-size: 14px; }
+    body { font-size: 14px; }
+    .datos-registrados li { flex-direction: column; gap: 5px; }
+    .datos-registrados strong { min-width: auto; }
+}
