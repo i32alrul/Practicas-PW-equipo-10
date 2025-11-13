@@ -4,7 +4,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.List;
-
+import java.sql.Date;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -130,4 +130,5 @@ public class ReservaRepository extends AbstractRepository {
             throw new RuntimeException("Error al eliminar reserva", e);
         }
     }
+    
 }

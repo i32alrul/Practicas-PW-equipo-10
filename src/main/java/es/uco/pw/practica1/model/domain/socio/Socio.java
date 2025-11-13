@@ -11,7 +11,6 @@ public class Socio {
     private LocalDate fechaNacimiento;
     private LocalDate fechaInscripcion;
     private int idInscripcion;
-    private String tipo_patron_embarcacion;
 
     public Socio()
     {
@@ -22,10 +21,10 @@ public class Socio {
         this.fechaNacimiento = LocalDate.now();
         this.fechaInscripcion = LocalDate.now();
         this.idInscripcion = 0;
-        this.tipo_patron_embarcacion = "";
+
     }
 
-    public Socio(String dni, String nombre, String apellidos, String direccion, LocalDate fechaNacimiento, LocalDate fechaInscripcion,int idInscripcion, String tipo_patron_embarcacion)
+    public Socio(String dni, String nombre, String apellidos, String direccion, LocalDate fechaNacimiento, LocalDate fechaInscripcion,int idInscripcion)
     {
         this.dni = dni;
         this.nombre = nombre;
@@ -34,7 +33,6 @@ public class Socio {
         this.fechaNacimiento = fechaNacimiento;
         this.fechaInscripcion = fechaInscripcion;
         this.idInscripcion = idInscripcion;
-        this.tipo_patron_embarcacion = tipo_patron_embarcacion;
     }
 
     public String getDni() {
@@ -92,15 +90,6 @@ public class Socio {
     public void setIdInscripcion(int idInscripcion) {
         this.idInscripcion = idInscripcion;
     }
-
-    public String getTipo_patron_embarcacion() {
-        return tipo_patron_embarcacion;
-    }
-
-    public void setTipo_patron_embarcacion(String tipo_patron_embarcacion) {
-        this.tipo_patron_embarcacion = tipo_patron_embarcacion;
-    }
-
 
 
 }

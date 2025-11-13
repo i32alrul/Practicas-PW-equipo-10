@@ -28,31 +28,39 @@
             </div>
 
             <table th:if="${!#lists.isEmpty(socios)}">
-    <thead>
-        <tr>
-            <th>DNI</th>
-            <th>Nombre</th>
-            <th>Apellidos</th>
-            <th>Dirección</th>
-            <th>Fecha Nacimiento</th>
-            <th>Fecha Inscripción</th>
-            <th>ID Inscripción</th>
-            <th>Tipo Patrón Embarcación</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr th:each="socio : ${socios}">
-            <td th:text="${socio.dni}"></td>
-            <td th:text="${socio.nombre}"></td>
-            <td th:text="${socio.apellidos}"></td>
-            <td th:text="${socio.direccion}"></td>
-            <td th:text="${socio.fechaNacimiento}"></td>
-            <td th:text="${socio.fechaInscripcion}"></td>
-            <td th:text="${socio.idInscripcion}"></td>
-            <td th:text="${socio.tipo_patron_embarcacion}"></td>
-        </tr>
-    </tbody>
-    </table>
+                <thead>
+                    <tr>
+                        <th>DNI</th>
+                        <th>Nombre</th>
+                        <th>Apellidos</th>
+                        <th>Dirección</th>
+                        <th>Fecha Nacimiento</th>
+                        <th>Fecha Inscripción</th>
+                        <th>ID Inscripción</th>
+                        <th>Acciones</th> <!-- NUEVA COLUMNA -->
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr th:each="socio : ${socios}">
+                        <td th:text="${socio.dni}"></td>
+                        <td th:text="${socio.nombre}"></td>
+                        <td th:text="${socio.apellidos}"></td>
+                        <td th:text="${socio.direccion}"></td>
+                        <td th:text="${socio.fechaNacimiento}"></td>
+                        <td th:text="${socio.fechaInscripcion}"></td>
+                        <td th:text="${socio.idInscripcion}"></td>
+
+                        <!-- BOTÓN POR SOCIO -->
+                        <td>
+                            <a th:href="@{/convertirEnPatron(dni=${socio.dni})}">
+                                ⚓ Convertir
+                            </a>
+                        </td>
+                    </tr>
+                </tbody>
+                        </table>
+
             <div class="acciones">
                 <a href="/insertarSocio">➕ Registrar nuevo socio</a>
                 <a href="/home">🏠 Volver al inicio</a>
@@ -61,7 +69,7 @@
     </main>
 
     <footer>
-        <p>&copy; 2024 Club Náutico Profesional. Todos los derechos reservados.</p>
+        <p>&copy; 2025 Club Náutico Profesional. Todos los derechos reservados.</p>
     </footer>
 </body>
 </html>

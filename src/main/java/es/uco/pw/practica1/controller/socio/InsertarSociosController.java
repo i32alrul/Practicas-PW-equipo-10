@@ -107,6 +107,7 @@ public class InsertarSociosController {
         // Asignar el ID de la inscripción recién creada al socio
         
         socio.setIdInscripcion(inscripcion.getId());
+        socio.setFechaInscripcion(LocalDate.now());
         // Insertar el socio con el ID de inscripción correcto
         boolean socioInsertado = socioRepository.addSocio(socio);
 

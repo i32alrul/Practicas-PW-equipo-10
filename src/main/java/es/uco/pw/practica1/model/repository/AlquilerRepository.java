@@ -81,4 +81,5 @@ public class AlquilerRepository extends AbstractRepository {
             throw new RuntimeException("Error inserting rental", exception);
         }
     }
+    
 }

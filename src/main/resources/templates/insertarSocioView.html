@@ -24,6 +24,7 @@
 
             <!-- Formulario Thymeleaf -->
             <form th:action="@{/insertarSocio}" th:object="${socio}" method="post">
+
                 <div class="form-group">
                     <label for="dni">DNI:</label>
                     <input type="text" id="dni" th:field="*{dni}" required />
@@ -46,18 +47,14 @@
 
                 <div class="form-group">
                     <label for="fechaNacimiento">Fecha de Nacimiento:</label>
-                    <input type="date" id="fechaNacimiento" th:field="*{fechaNacimiento}" />
-                </div>
-
-                <div class="form-group">
-                    <label for="tipo_patron_embarcacion">Tipo Patrón Embarcación:</label>
-                    <input type="text" id="tipo_patron_embarcacion" th:field="*{tipo_patron_embarcacion}" />
+                    <input type="date" id="fechaNacimiento" th:field="*{fechaNacimiento}" required />
                 </div>
 
                 <div class="form-group">
                     <button type="submit" class="btn">📝 Guardar Socio</button>
                 </div>
-                    </form>
+            </form>
+
             <div class="acciones">
                 <a href="/home">🏠 Volver al inicio</a>
                 <a href="/obtenerSocios">📋 Ver socios</a>
@@ -66,8 +63,7 @@
     </main>
 
     <footer>
-        <p>&copy; 2024 Club Náutico Profesional. Todos los derechos reservados.</p>
+        <p>&copy; 2025 Club Náutico Profesional. Todos los derechos reservados.</p>
     </footer>
 </body>
-</html>
 </html>

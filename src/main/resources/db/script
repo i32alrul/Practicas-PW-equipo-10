@@ -27,7 +27,6 @@ CREATE TABLE IF NOT EXISTS socio (
     fechaNacimiento DATE NOT NULL,
     fechaInscripcion DATE NOT NULL,
     idInscripcion INT,
-    tipo_patron_embarcacion VARCHAR(64) NOT NULL,
     CONSTRAINT fk_socio_inscripcion FOREIGN KEY (idInscripcion) REFERENCES inscripcion(id)
 );
 

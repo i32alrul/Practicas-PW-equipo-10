@@ -116,12 +116,13 @@ public class PatronRepository extends AbstractRepository {
             String query = sqlQueries.getProperty("update-patron");
             if (query != null) {
                 int result = jdbcTemplate.update(query,
-                    patron.getNombre(),
-                    patron.getApellidos(),
-                    patron.getFechanacimiento(),
-                    patron.getExpiracionTituloPatron(),
-                    patron.getDni()
-                );
+                patron.getDni().strip(),
+                patron.getNombre().strip(),
+                patron.getApellidos().strip(),
+                patron.getFechanacimiento(),
+                patron.getExpiracionTituloPatron()
+            );
+
                 return result > 0;
             } else {
                 System.err.println("Query 'update-patron' not found in sql.properties");

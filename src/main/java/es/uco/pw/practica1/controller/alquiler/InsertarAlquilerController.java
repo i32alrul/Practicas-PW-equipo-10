@@ -5,16 +5,25 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.ModelAndView;
+
 import es.uco.pw.practica1.model.domain.alquiler.Alquiler;
 import es.uco.pw.practica1.model.repository.AlquilerRepository;
+import es.uco.pw.practica1.model.repository.SocioRepository;
+import es.uco.pw.practica1.model.repository.EmbarcacionRepository;
 
 @Controller
 public class InsertarAlquilerController {
 
     private final AlquilerRepository alquilerRepository;
+    private final SocioRepository socioRepository;
+    private final EmbarcacionRepository embarcacionRepository;
 
-    public InsertarAlquilerController(AlquilerRepository alquilerRepository) {
+    public InsertarAlquilerController(AlquilerRepository alquilerRepository,
+                                      SocioRepository socioRepository,
+                                      EmbarcacionRepository embarcacionRepository) {
         this.alquilerRepository = alquilerRepository;
+        this.socioRepository = socioRepository;
+        this.embarcacionRepository = embarcacionRepository;
     }
 
     @GetMapping("/insertarAlquiler")
@@ -27,14 +36,54 @@ public class InsertarAlquilerController {
     @PostMapping("/insertarAlquiler")
     public ModelAndView insertarAlquiler(@ModelAttribute("alquiler") Alquiler alquiler) {
         ModelAndView mv = new ModelAndView("insertarAlquilerView");
+
         try {
-            alquiler.calcularPrecio(); // calcula el precio antes de guardar
+            // === VALIDACIÓN DE SOCIO ===
+            if (socioRepository.obtenerSocioPorDni(alquiler.getDniSocio()) == null) {
+                mv.addObject("mensaje", "❌ El socio con DNI " + alquiler.getDniSocio() + " no existe.");
+                return mv;
+            }
+
+            // === VALIDACIÓN DE EMBARCACIÓN EXISTENTE ===
+            if (embarcacionRepository.obtenerEmbarcaciones().stream()
+                    .noneMatch(e -> e.getMatricula().equalsIgnoreCase(alquiler.getMatriculaEmbarcacion()))) {
+                mv.addObject("mensaje", "❌ No existe ninguna embarcación con matrícula " + alquiler.getMatriculaEmbarcacion());
+                return mv;
+            }
+
+            // === VALIDACIÓN DE FECHAS ===
+            if (alquiler.getFechaInicio() == null || alquiler.getFechaFin() == null ||
+                alquiler.getFechaFin().isBefore(alquiler.getFechaInicio())) {
+                mv.addObject("mensaje", "❌ Las fechas no son válidas.");
+                return mv;
+            }
+
+            // === COMPROBAR QUE LA EMBARCACIÓN NO ESTÁ OCUPADA ===
+            boolean ocupada = alquilerRepository.obtenerAlquileres().stream().anyMatch(a ->
+                a.getMatriculaEmbarcacion().equalsIgnoreCase(alquiler.getMatriculaEmbarcacion()) &&
+                !(alquiler.getFechaFin().isBefore(a.getFechaInicio()) ||
+                  alquiler.getFechaInicio().isAfter(a.getFechaFin()))
+            );
+
+            if (ocupada) {
+                mv.addObject("mensaje", "❌ La embarcación ya está alquilada en esas fechas.");
+                return mv;
+            }
+
+            // === CALCULAR PRECIO ===
+            alquiler.calcularPrecio();
+
+            // === INSERTAR ===
             boolean exito = alquilerRepository.addAlquiler(alquiler);
-            mv.addObject("mensaje", exito ? "✅ Alquiler insertado correctamente. Precio: " + alquiler.getPrecio() + "€"
-                                          : "⚠️ No se pudo insertar el alquiler");
+
+            mv.addObject("mensaje",
+                exito ? "✅ Alquiler insertado correctamente. Precio: " + alquiler.getPrecio() + "€"
+                      : "⚠️ No se pudo insertar el alquiler");
+
         } catch (Exception e) {
             mv.addObject("mensaje", "❌ Error al insertar: " + e.getMessage());
         }
+
         return mv;
     }
 }
