@@ -1,9 +1,6 @@
 package es.uco.pw.practica1.controller.patron;
 
-import es.uco.pw.practica1.model.domain.patron.Patron;
-import es.uco.pw.practica1.model.domain.socio.Socio;
-import es.uco.pw.practica1.model.repository.PatronRepository;
-import es.uco.pw.practica1.model.repository.SocioRepository;
+import java.time.LocalDate;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -11,7 +8,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import java.time.LocalDate;
+import es.uco.pw.practica1.model.domain.patron.Patron;
+import es.uco.pw.practica1.model.domain.socio.Socio;
+import es.uco.pw.practica1.model.repository.PatronRepository;
+import es.uco.pw.practica1.model.repository.SocioRepository;
 
 @Controller
 public class ConvertirEnPatronController {
@@ -66,15 +66,26 @@ public class ConvertirEnPatronController {
             return "convertirEnPatron";
         }
 
-        // Convertir fecha
+                // ------------------------------------------------------------------
+        // ⬇️ *** CORRECCIÓN IMPORTANTE ***
+        // Parseamos la fecha ANTES de validar el título
+        // ------------------------------------------------------------------
         LocalDate fechaExp;
         try {
             fechaExp = LocalDate.parse(expiracion);
         } catch (Exception e) {
-            model.addAttribute("error", "La fecha de expiración del título no es válida.");
-            model.addAttribute("socio", socio);
+            model.addAttribute("tipoError", "expiracionTituloPatron");
+            model.addAttribute("resultado", "La fecha de expiración no tiene un formato válido.");
             return "convertirEnPatron";
         }
+
+        // Validación del título usando esTituloValido()
+        if (!esTituloValido(fechaExp)) {
+            model.addAttribute("tipoError", "expiracionTituloPatron");
+            model.addAttribute("resultado", "La fecha de expiración del título es inválida o ya está caducada.");
+            return "convertirEnPatron";
+        }
+        // ------------------------------------------------------------------
 
         Patron patron = new Patron(
                 socio.getNombre().strip(),
@@ -82,6 +93,7 @@ public class ConvertirEnPatronController {
                 socio.getDni().strip(),
                 socio.getFechaNacimiento(),
                 fechaExp
+                
         );
 
         try {
@@ -94,5 +106,12 @@ public class ConvertirEnPatronController {
         model.addAttribute("mensaje", "¡El socio ha sido convertido en patrón correctamente!");
         model.addAttribute("patron", patron);
         return "resultadoConversionPatron";
+    }
+
+    private boolean esTituloValido(LocalDate expiracionTituloPatron) {
+        if (expiracionTituloPatron == null) {
+            return false;
+        }
+        return expiracionTituloPatron.isAfter(LocalDate.now());
     }
 }
