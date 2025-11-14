@@ -73,27 +73,28 @@
                 </div>
             </div>
 
+            <!-- Mostrar error con lista de datos si hay error de Titulo Patron -->
+            <div th:if="${tipoError == 'expiracionTituloPatron'}" class="error-section">
+                <h3>❌ Error: Título de Patrón Inválido o Expirado</h3>
+                <p th:text="${resultado}" style="margin-top: 10px;"></p>
+                <h4 style="margin-top: 20px;">Datos introducidos:</h4>
+                <div class="datos-registrados">
+                    <ul>
+                        <li><strong>DNI:</strong> <span th:text="${dni}"></span></li>
+                        <li><strong>Nombre:</strong> <span th:text="${nombre}"></span></li>
+                        <li><strong>Apellidos:</strong> <span th:text="${apellidos}"></span></li>
+                        <li><strong>Fecha de Nacimiento:</strong> <span th:text="${fechaNacimiento}"></span></li>
+                        <li><strong>Expiración Título Patrón:</strong> <span th:text="${expiracionTituloPatron}"></span></li>
+                    </ul>
+                </div>
+                <div class="acciones">
+                    <a href="/insertarPatron">✏️ Volver al formulario</a>
+                    <a href="/verPatrones">📋 Ver patrones</a>
+                    <a href="/home">🏠 Volver al inicio</a>
+                </div>
+            </div>
 
-<!-- Mostrar error para otros casos -->
-<div th:if="${tipoError != 'dni' and tipoError != null}" class="error-section">
-    <h3>❌ Error en el Registro</h3>
-    <p th:text="${resultado}" style="margin-top: 10px;"></p>
-    <h4 style="margin-top: 20px;">Datos introducidos:</h4>
-    <div class="datos-registrados">
-        <ul>
-            <li><strong>DNI:</strong> <span th:text="${dni}"></span></li>
-            <li><strong>Nombre:</strong> <span th:text="${nombre}"></span></li>
-            <li><strong>Apellidos:</strong> <span th:text="${apellidos}"></span></li>
-            <li><strong>Fecha de Nacimiento:</strong> <span th:text="${fechaNacimiento}"></span></li>
-            <li><strong>Expiración Título Patrón:</strong> <span th:text="${expiracionTituloPatron}"></span></li>
-        </ul>
-    </div>
-    <div class="acciones">
-        <a href="/insertarPatron">✏️ Volver al formulario</a>
-        <a href="/verPatrones">📋 Ver patrones</a>
-        <a href="/home">🏠 Volver al inicio</a>
-    </div>
-</div>
+
 
 
 <!-- Formulario normal (solo si no hay error y no es éxito) -->

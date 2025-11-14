@@ -337,6 +337,7 @@ a:hover {
     color: var(--success-color);
 }
 
+
 .warning-section {
     background-color: #fdebd0;
     border-color: var(--warning-color);
@@ -389,6 +390,14 @@ a:hover {
 
 .acciones a:nth-child(2n):hover {
     background: #ff8800;
+}
+.acciones.centradas {
+    justify-content: center;
+    text-align: center;
+}
+
+.acciones.centradas a {
+    margin: 5px;
 }
 
 /* ============================================

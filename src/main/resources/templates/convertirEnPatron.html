@@ -31,7 +31,18 @@
         </form>
     </div>
 
+    <div th:if="${tipoError == 'expiracionTituloPatron'}" class="error-section">
+        <h3>❌ Error: Título de Patrón Inválido o Expirado</h3>
+        <p th:text="${resultado}" style="margin-top: 10px;"></p>
+        <div class="acciones">
+            <a href="/obtenerSocios">📋 Ver socios</a>
+            <a href="/home">🏠 Volver al inicio</a>
+        </div>
+    </div>
+
 </main>
+
+
 
 <footer>
     <p>&copy; 2025 Club Náutico Profesional</p>

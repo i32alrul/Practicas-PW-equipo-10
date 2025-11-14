@@ -73,14 +73,14 @@ public class InsertarPatronController {
         model.addAttribute("fechaNacimiento", fechaNacimiento);
         model.addAttribute("expiracionTituloPatron", expiracionTituloPatron);
 
-        // Validar que el DNI no esté vacío y sea válido
+        // Validar DNI
         if (dni == null || dni.isEmpty() || !esDniValido(dni)) {
             model.addAttribute("resultado", "Error: El DNI no es válido.");
             model.addAttribute("tipoError", "dni");
             return "insertarPatronView";
         }
 
-        // Validar apellidos: debe contener al menos dos palabras (dos apellidos)
+        // Validar apellidos
         if (apellidos == null) {
             model.addAttribute("resultado", "Debe introducir al menos dos apellidos.");
             model.addAttribute("tipoError", "otros");
@@ -93,18 +93,38 @@ public class InsertarPatronController {
             return "insertarPatronView";
         }
 
+        // ------------------------------------------------------------------
+        // ⬇️ *** CORRECCIÓN IMPORTANTE ***
+        // Parseamos la fecha ANTES de validar el título
+        // ------------------------------------------------------------------
+        LocalDate fechaExp;
+        try {
+            fechaExp = LocalDate.parse(expiracionTituloPatron);
+        } catch (Exception e) {
+            model.addAttribute("tipoError", "expiracionTituloPatron");
+            model.addAttribute("resultado", "La fecha de expiración no tiene un formato válido.");
+            return "insertarPatronView";
+        }
+
+        // Validación del título usando esTituloValido()
+        if (!esTituloValido(fechaExp)) {
+            model.addAttribute("tipoError", "expiracionTituloPatron");
+            model.addAttribute("resultado", "La fecha de expiración del título es inválida o ya está caducada.");
+            return "insertarPatronView";
+        }
+        // ------------------------------------------------------------------
+
         try {
             LocalDate fechaNac = LocalDate.parse(fechaNacimiento);
-            LocalDate fechaExp = LocalDate.parse(expiracionTituloPatron);
 
-            // Validar que el patrón tenga edad válida
+            // Validar edad
             if (!esEdadValida(fechaNac)) {
                 model.addAttribute("resultado", "Error: El patrón debe ser mayor de 18 años y no haber nacido antes de 1940.");
                 model.addAttribute("tipoError", "otros");
                 return "insertarPatronView";
             }
 
-            // Comprobar si ya existe un patrón con el mismo DNI
+            // Comprobar si ya existe
             try {
                 if (patronRepository.existePatron(dni)) {
                     model.addAttribute("resultado", "Error: El patrón con DNI " + dni + " ya existe.");
@@ -112,12 +132,12 @@ public class InsertarPatronController {
                     return "insertarPatronView";
                 }
             } catch (Exception e) {
-                // Si hay un error comprobando existencia, lo tratamos como error general
                 model.addAttribute("resultado", "Error comprobando existencia del patrón: " + e.getMessage());
                 model.addAttribute("tipoError", "otros");
                 return "insertarPatronView";
             }
 
+            // Crear objeto patrón
             Patron patron = new Patron(
                 nombre,
                 apellidos,
@@ -164,10 +184,20 @@ public class InsertarPatronController {
         if (fechaNacimiento == null) {
             return false;
         }
-        // Mayor de 18 años
         boolean mayor18 = fechaNacimiento.plusYears(18).isBefore(LocalDate.now());
-        // No nacido antes de 1940
         boolean noAntes1940 = fechaNacimiento.getYear() >= 1940;
         return mayor18 && noAntes1940;
     }
+
+    /**
+     * Comprueba si la fecha de expiración del título es válida.
+     * Debe ser posterior a HOY.
+     */
+    private boolean esTituloValido(LocalDate expiracionTituloPatron) {
+        if (expiracionTituloPatron == null) {
+            return false;
+        }
+        return expiracionTituloPatron.isAfter(LocalDate.now());
+    }
+
 }

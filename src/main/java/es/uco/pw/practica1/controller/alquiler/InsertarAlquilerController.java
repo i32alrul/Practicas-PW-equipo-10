@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.ModelAndView;
 
 import es.uco.pw.practica1.model.domain.alquiler.Alquiler;
+import es.uco.pw.practica1.model.domain.socio.Socio;
 import es.uco.pw.practica1.model.repository.AlquilerRepository;
 import es.uco.pw.practica1.model.repository.SocioRepository;
 import es.uco.pw.practica1.model.repository.EmbarcacionRepository;
@@ -39,12 +40,16 @@ public class InsertarAlquilerController {
 
         try {
             // === VALIDACIÓN DE SOCIO ===
-            if (socioRepository.obtenerSocioPorDni(alquiler.getDniSocio()) == null) {
-                mv.addObject("mensaje", "❌ El socio con DNI " + alquiler.getDniSocio() + " no existe.");
+            Socio socio = socioRepository.obtenerSocioPorDni(alquiler.getDniSocio());
+            if (socio == null) {
+                mv.addObject("mensaje", "❌ El DNI introducido no pertenece a ningún socio registrado.");
                 return mv;
             }
 
-            // === VALIDACIÓN DE EMBARCACIÓN EXISTENTE ===
+            // ➤ EL TITULAR SE PONE AUTOMÁTICAMENTE AL NOMBRE DEL SOCIO
+            alquiler.setTitular(socio.getNombre() + " " + socio.getApellidos());
+
+            // === VALIDACIÓN DE EMBARCACIÓN ===
             if (embarcacionRepository.obtenerEmbarcaciones().stream()
                     .noneMatch(e -> e.getMatricula().equalsIgnoreCase(alquiler.getMatriculaEmbarcacion()))) {
                 mv.addObject("mensaje", "❌ No existe ninguna embarcación con matrícula " + alquiler.getMatriculaEmbarcacion());
@@ -58,7 +63,7 @@ public class InsertarAlquilerController {
                 return mv;
             }
 
-            // === COMPROBAR QUE LA EMBARCACIÓN NO ESTÁ OCUPADA ===
+            // === COMPROBAR OCUPACIÓN DE EMBARCACIÓN ===
             boolean ocupada = alquilerRepository.obtenerAlquileres().stream().anyMatch(a ->
                 a.getMatriculaEmbarcacion().equalsIgnoreCase(alquiler.getMatriculaEmbarcacion()) &&
                 !(alquiler.getFechaFin().isBefore(a.getFechaInicio()) ||
@@ -77,7 +82,7 @@ public class InsertarAlquilerController {
             boolean exito = alquilerRepository.addAlquiler(alquiler);
 
             mv.addObject("mensaje",
-                exito ? "✅ Alquiler insertado correctamente. Precio: " + alquiler.getPrecio() + "€"
+                exito ? "✅ Alquiler registrado correctamente. Titular: " + alquiler.getTitular()
                       : "⚠️ No se pudo insertar el alquiler");
 
         } catch (Exception e) {

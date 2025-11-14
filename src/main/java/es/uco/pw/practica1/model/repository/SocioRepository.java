@@ -211,29 +211,31 @@ public class SocioRepository extends AbstractRepository {
      * @return lista de {@link Socio} que tienen ese idInscripcion; lista vacía si ocurre un error
      */
     public List<Socio> getSociosByInscripcionId(int idInscripcion) {
-        try {
-            String query = "SELECT dni, nombre, apellidos, direccion, fechaNacimiento, fechaInscripcion, idInscripcion FROM socio WHERE idInscripcion = ?";
+    try {
+        String query =
+            "SELECT dni, nombre, apellidos, direccion, fechaNacimiento, fechaInscripcion, idInscripcion " +
+            "FROM socio " +
+            "WHERE idInscripcion = ? " +
+            "ORDER BY fechaInscripcion ASC";   // Titular SIEMPRE tendrá la inscripción más antigua
 
-            return jdbcTemplate.query(query, new Object[]{idInscripcion}, new RowMapper<Socio>() {
-                @Override
-                public Socio mapRow(ResultSet rs, int rowNum) throws SQLException {
-                    return new Socio(
-                        rs.getString("dni"),
-                        rs.getString("nombre"),
-                        rs.getString("apellidos"),
-                        rs.getString("direccion"),
-                        rs.getDate("fechaNacimiento").toLocalDate(),
-                        rs.getDate("fechaInscripcion").toLocalDate(),
-                        rs.getInt("idInscripcion")
-                    );
-                }
-            });
+        return jdbcTemplate.query(query, new Object[]{idInscripcion}, (rs, rowNum) -> 
+            new Socio(
+                rs.getString("dni"),
+                rs.getString("nombre"),
+                rs.getString("apellidos"),
+                rs.getString("direccion"),
+                rs.getDate("fechaNacimiento").toLocalDate(),
+                rs.getDate("fechaInscripcion").toLocalDate(),
+                rs.getInt("idInscripcion")
+            )
+        );
 
         } catch (DataAccessException e) {
             System.err.println("❌ Error obteniendo socios por idInscripcion: " + e.getMessage());
             return java.util.Collections.emptyList();
         }
     }
+
     /**
      * Actualiza la inscripción asociada a un socio existente (vincula al familiar a otra inscripción).
      *

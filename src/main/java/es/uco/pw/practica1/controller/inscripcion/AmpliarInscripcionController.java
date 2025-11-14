@@ -26,7 +26,9 @@ public class AmpliarInscripcionController {
         this.socioRepository = socioRepository;
     }
 
-    //  Mostrar formulario inicial (desde el menú principal)
+    /* --------------------------------------------------------
+       1️⃣ FORMULARIO INICIAL
+    -------------------------------------------------------- */
     @GetMapping("/ampliarInscripcion")
     public ModelAndView mostrarFormularioInicial() {
         ModelAndView model = new ModelAndView("ampliarInscripcionView");
@@ -36,119 +38,165 @@ public class AmpliarInscripcionController {
         return model;
     }
 
-    //  Buscar inscripción por ID (se usa desde el formulario)
+    /* --------------------------------------------------------
+       2️⃣ BUSCAR INSCRIPCIÓN POR ID (POST)
+    -------------------------------------------------------- */
     @PostMapping("/buscarInscripcion")
     public ModelAndView buscarInscripcionPorId(@ModelAttribute("id") int id) {
         ModelAndView model = new ModelAndView("ampliarInscripcionView");
-        Inscripcion inscripcion = inscripcionRepository.getInscripcionById(id);
 
-        if (inscripcion == null) {
-            model.addObject("mensaje", "No se encontró ninguna inscripción con el ID: " + id);
-            return model;
-        }
+        try {
+            Inscripcion inscripcion = inscripcionRepository.getInscripcionById(id);
 
-        model.addObject("inscripcion", inscripcion);
-        model.addObject("nuevoFamiliar", new Socio());
-        model.addObject("numAdultos", inscripcion.getNumAdultos());
-        model.addObject("numMenores", inscripcion.getNumMenores());
+            if (inscripcion == null) {
+                model.addObject("mensaje", "⚠ No existe ninguna inscripción con el ID " + id);
+                return model;
+            }
 
-        return model;
-    }
-
-    // Mostrar formulario de ampliación (cuando ya se tiene el ID)
-    @GetMapping("/ampliarInscripcion/{id}")
-    public ModelAndView mostrarFormulario(@PathVariable("id") int id) {
-        ModelAndView model = new ModelAndView("ampliarInscripcionView");
-        Inscripcion inscripcion = inscripcionRepository.getInscripcionById(id);
-
-        if (inscripcion == null) {
-            model.addObject("mensaje", "Error: Inscripción no encontrada.");
-            return model;
-        }
-
-        if (inscripcion.getFamiliares() == null) {
-            inscripcion.setFamiliares(new ArrayList<>());
-        }
-
-        model.addObject("inscripcion", inscripcion);
-        model.addObject("nuevoFamiliar", new Socio());
-        model.addObject("numAdultos", inscripcion.getNumAdultos());
-        model.addObject("numMenores", inscripcion.getNumMenores());
-
-        return model;
-    }
-
-    // Procesar el formulario y añadir un familiar
-    @PostMapping("/ampliarInscripcion/{id}")
-    public ModelAndView addFamiliar(@PathVariable("id") int id,
-                                    @ModelAttribute("nuevoFamiliar") Socio nuevoFamiliar) {
-        ModelAndView model = new ModelAndView("ampliarInscripcionView");
-        Inscripcion inscripcion = inscripcionRepository.getInscripcionById(id);
-
-        if (inscripcion == null) {
-            model.addObject("mensaje", "Error: Inscripción no encontrada.");
-            return model;
-        }
-
-        // Cambiar tipo a familiar si era individual
-        if (inscripcion.getTipo() == TipoInscripcion.INDIVIDUAL) {
-            inscripcion.setTipo(TipoInscripcion.FAMILIAR);
-        }
-
-        // --- ✅ Validar DNI antes de continuar ---
-        if (!esDniValido(nuevoFamiliar.getDni())) {
             model.addObject("inscripcion", inscripcion);
             model.addObject("nuevoFamiliar", new Socio());
             model.addObject("numAdultos", inscripcion.getNumAdultos());
             model.addObject("numMenores", inscripcion.getNumMenores());
-            model.addObject("mensaje", "❌ El DNI introducido no es válido.");
+            return model;
+
+        } catch (Exception e) {
+            model.addObject("mensaje", "⚠ Error al recuperar la inscripción. Verifique el ID ingresado.");
             return model;
         }
+    }
 
-        // --- Comprobar si el socio ya existe ---
-        Socio socioExistente = socioRepository.obtenerSocioPorDni(nuevoFamiliar.getDni());
-        String mensajeAccion;
+    /* --------------------------------------------------------
+       3️⃣ MOSTRAR FORMULARIO DE AMPLIACIÓN (GET /id)
+    -------------------------------------------------------- */
+    @GetMapping("/ampliarInscripcion/{id}")
+    public ModelAndView mostrarFormulario(@PathVariable("id") int id) {
+        ModelAndView model = new ModelAndView("ampliarInscripcionView");
 
-        if (socioExistente != null) {
-            // Si ya existe, solo se vincula
-            socioRepository.actualizarIdInscripcionPorDni(socioExistente.getDni(), id);
-            mensajeAccion = "El socio ya existía y se ha vinculado a la inscripción familiar.";
-        } else {
-            // Si no existe, se añade
-            nuevoFamiliar.setIdInscripcion(id);
-            socioRepository.addSocio(nuevoFamiliar);
-            mensajeAccion = "Familiar añadido correctamente a la inscripción.";
+        try {
+            Inscripcion inscripcion = inscripcionRepository.getInscripcionById(id);
+
+            if (inscripcion == null) {
+                model.addObject("mensaje", "⚠ Inscripción no encontrada.");
+                return model;
+            }
+
+            if (inscripcion.getFamiliares() == null) {
+                inscripcion.setFamiliares(new ArrayList<>());
+            }
+
+            model.addObject("inscripcion", inscripcion);
+            model.addObject("nuevoFamiliar", new Socio());
+            model.addObject("numAdultos", inscripcion.getNumAdultos());
+            model.addObject("numMenores", inscripcion.getNumMenores());
+
+            return model;
+
+        } catch (Exception e) {
+            model.addObject("mensaje", "⚠ Error al recuperar la inscripción.");
+            return model;
         }
+    }
 
-        // --- Recalcular familiares y cuota ---
-        inscripcion.setFamiliares(socioRepository.getSociosByInscripcionId(id));
-        inscripcion.recalcularCuota();
-        inscripcionRepository.updateInscripcion(inscripcion);
+    /* --------------------------------------------------------
+       4️⃣ AÑADIR UN FAMILIAR A LA INSCRIPCIÓN (POST /id)
+    -------------------------------------------------------- */
+    @PostMapping("/ampliarInscripcion/{id}")
+    public ModelAndView addFamiliar(@PathVariable("id") int id,
+                                    @ModelAttribute("nuevoFamiliar") Socio nuevoFamiliar) {
 
-        // --- Preparar datos para la vista ---
+        ModelAndView model = new ModelAndView("ampliarInscripcionView");
+
+        try {
+            Inscripcion inscripcion = inscripcionRepository.getInscripcionById(id);
+
+            if (inscripcion == null) {
+                model.addObject("mensaje", "⚠ Inscripción no encontrada.");
+                return model;
+            }
+
+            // Si era individual, pasa a familiar
+            if (inscripcion.getTipo() == TipoInscripcion.INDIVIDUAL) {
+                inscripcion.setTipo(TipoInscripcion.FAMILIAR);
+            }
+
+            /* VALIDACIÓN DNI */
+            if (!esDniValido(nuevoFamiliar.getDni())) {
+                prepararVistaError(model, inscripcion, "❌ El DNI introducido no es válido.");
+                return model;
+            }
+
+            /* COMPROBAR SI EL SOCIO YA EXISTE */
+            Socio socioExistente = socioRepository.obtenerSocioPorDni(nuevoFamiliar.getDni());
+            String mensajeAccion;
+
+            if (socioExistente != null) {
+
+                // ⚠ NO PERMITIR QUE SE MUEVA A OTRA INSCRIPCIÓN
+                if (socioExistente.getIdInscripcion() != id) {
+                    prepararVistaError(model, inscripcion,
+                            "❌ Este socio ya pertenece a otra inscripción (ID "
+                                    + socioExistente.getIdInscripcion()
+                                    + "). No puede añadirse a esta.");
+                    return model;
+                }
+
+                mensajeAccion = "Este socio ya pertenecía a esta inscripción.";
+            } else {
+                /* AÑADIR NUEVO FAMILIAR */
+                nuevoFamiliar.setIdInscripcion(id);
+                socioRepository.addSocio(nuevoFamiliar);
+                mensajeAccion = "Familiar añadido correctamente.";
+            }
+
+            /* ACTUALIZAR FAMILIARES Y CUOTA */
+            inscripcion.setFamiliares(socioRepository.getSociosByInscripcionId(id));
+            inscripcion.recalcularCuota();
+            inscripcionRepository.updateInscripcion(inscripcion);
+
+            /* ENVIAR A LA VISTA */
+            prepararVistaCorrecta(model, inscripcion, mensajeAccion);
+
+            return model;
+
+        } catch (Exception e) {
+            model.addObject("mensaje", "❌ Error al procesar la ampliación. Intente nuevamente.");
+            return model;
+        }
+    }
+
+    /* --------------------------------------------------------
+       MÉTODOS AUXILIARES
+    -------------------------------------------------------- */
+
+    private void prepararVistaError(ModelAndView model, Inscripcion inscripcion, String mensaje) {
         model.addObject("inscripcion", inscripcion);
         model.addObject("nuevoFamiliar", new Socio());
         model.addObject("numAdultos", inscripcion.getNumAdultos());
         model.addObject("numMenores", inscripcion.getNumMenores());
-        model.addObject("mensaje", String.format("%s Cuota actualizada a: %.1f €",
-                mensajeAccion, inscripcion.getCuota()));
-
-        return model;
+        model.addObject("mensaje", mensaje);
     }
 
-    /**
-     * Comprueba si un DNI español es válido (8 dígitos + letra correcta).
-     */
+    private void prepararVistaCorrecta(ModelAndView model, Inscripcion inscripcion, String mensajeAccion) {
+        model.addObject("inscripcion", inscripcion);
+        model.addObject("nuevoFamiliar", new Socio());
+        model.addObject("numAdultos", inscripcion.getNumAdultos());
+        model.addObject("numMenores", inscripcion.getNumMenores());
+        model.addObject("mensaje",
+                mensajeAccion + String.format(" Cuota actualizada a: %.1f €", inscripcion.getCuota()));
+    }
+
+    /* --------------------------------------------------------
+       5️⃣ VALIDADOR DE DNI
+    -------------------------------------------------------- */
     private boolean esDniValido(String dni) {
-        if (dni == null || !dni.matches("\\d{8}[A-Z]")) {
+        if (dni == null || !dni.matches("\\d{8}[A-Z]"))
             return false;
-        }
+
         String letras = "TRWAGMYFPDXBNJZSQVHLCKE";
         int numero = Integer.parseInt(dni.substring(0, 8));
         char letraEsperada = letras.charAt(numero % 23);
         char letraActual = dni.charAt(8);
+
         return letraEsperada == letraActual;
     }
-
-
 }
