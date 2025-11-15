@@ -53,42 +53,42 @@ public class InsertarReservaController {
      * Procesa el formulario de inserción
      */
     @PostMapping("/insertarReserva")
-public ModelAndView insertarReserva(@ModelAttribute("reserva") Reserva reserva) {
-    ModelAndView mv = new ModelAndView("insertarReservaView");
+    public ModelAndView insertarReserva(@ModelAttribute("reserva") Reserva reserva) {
+        ModelAndView mv = new ModelAndView("insertarReservaView");
 
-    // Recargamos selects
-    mv.addObject("patrones", patronRepository.obtenerPatrones());
-    mv.addObject("socios", socioRepository.obtenerSocios());
+        // Recargamos selects
+        mv.addObject("patrones", patronRepository.obtenerPatrones());
+        mv.addObject("socios", socioRepository.obtenerSocios());
 
-    try {
-        if (reserva.getFechaReserva().isBefore(LocalDate.now())) {
-            mv.addObject("mensaje", "⚠️ La fecha de reserva no puede ser anterior a hoy.");
-            return mv;
+        try {
+            if (reserva.getFechaReserva().isBefore(LocalDate.now())) {
+                mv.addObject("mensaje", "⚠️ La fecha de reserva no puede ser anterior a hoy.");
+                return mv;
+            }
+
+            if (!patronRepository.existePatron(reserva.getPatron())) {
+                mv.addObject("mensaje", "⚠️ El patrón con DNI " + reserva.getPatron() + " no existe.");
+                return mv;
+            }
+
+            // 💰 Calcular el precio antes de guardar
+            reserva.calcularPrecio();
+
+            // 💾 Insertar la reserva
+            boolean exito = reservaRepository.addReserva(reserva);
+
+            if (exito) {
+                mv.addObject("mensaje", "✅ Reserva insertada correctamente. Precio: " + reserva.getPrecio() + " €");
+                mv.addObject("reserva", new Reserva());
+            } else {
+                mv.addObject("mensaje", "⚠️ No se pudo insertar la reserva (verifica los datos).");
+            }
+
+        } catch (Exception e) {
+            mv.addObject("mensaje", "❌ Error al insertar la reserva: " + e.getMessage());
         }
 
-        if (!patronRepository.existePatron(reserva.getPatron())) {
-            mv.addObject("mensaje", "⚠️ El patrón con DNI " + reserva.getPatron() + " no existe.");
-            return mv;
-        }
-
-        // 💰 Calcular el precio antes de guardar
-        reserva.calcularPrecio();
-
-        // 💾 Insertar la reserva
-        boolean exito = reservaRepository.addReserva(reserva);
-
-        if (exito) {
-            mv.addObject("mensaje", "✅ Reserva insertada correctamente. Precio: " + reserva.getPrecio() + " €");
-            mv.addObject("reserva", new Reserva());
-        } else {
-            mv.addObject("mensaje", "⚠️ No se pudo insertar la reserva (verifica los datos).");
-        }
-
-    } catch (Exception e) {
-        mv.addObject("mensaje", "❌ Error al insertar la reserva: " + e.getMessage());
+        return mv;
     }
-
-    return mv;
-}
 
 }
