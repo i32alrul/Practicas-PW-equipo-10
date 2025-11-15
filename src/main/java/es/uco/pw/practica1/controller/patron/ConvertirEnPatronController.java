@@ -13,17 +13,43 @@ import es.uco.pw.practica1.model.domain.socio.Socio;
 import es.uco.pw.practica1.model.repository.PatronRepository;
 import es.uco.pw.practica1.model.repository.SocioRepository;
 
+/**
+ * Controlador encargado del proceso de conversión de un socio a patrón.
+ *
+ * <p>Permite cargar los datos del socio a convertir, validar que no sea ya patrón
+ * y registrar un nuevo objeto {@link Patron} asociado al socio, verificando
+ * previamente la validez del título y su fecha de expiración.</p>
+ */
 @Controller
 public class ConvertirEnPatronController {
 
+    /** Repositorio para acceder a socios registrados en el sistema. */
     private final SocioRepository socioRepository;
+
+    /** Repositorio para consultar y registrar patrones disponibles. */
     private final PatronRepository patronRepository;
 
+    /**
+     * Constructor que inicializa los repositorios necesarios para la conversión.
+     *
+     * @param socioRepository Repositorio de socios.
+     * @param patronRepository Repositorio de patrones.
+     */
     public ConvertirEnPatronController(SocioRepository socioRepository, PatronRepository patronRepository) {
         this.socioRepository = socioRepository;
         this.patronRepository = patronRepository;
     }
 
+    /**
+     * GET: Muestra el formulario de conversión a patrón para el socio indicado.
+     *
+     * <p>Valida que el socio exista en la base de datos y que aún no esté registrado
+     * como patrón. En caso contrario, muestra mensajes de error específicos.</p>
+     *
+     * @param dni DNI del socio que se desea convertir.
+     * @param model Modelo para enviar datos a la vista.
+     * @return Nombre de la vista "convertirEnPatron" con los datos del socio cargados.
+     */
     @GetMapping("/convertirEnPatron")
     public String mostrarFormulario(@RequestParam("dni") String dni, Model model) {
 
@@ -34,7 +60,7 @@ public class ConvertirEnPatronController {
             return "convertirEnPatron";
         }
 
-        // ⚠️ Si ya es patrón, no mostrar formulario
+        // Validación: el socio ya es patrón
         if (patronRepository.existePatron(dni)) {
             model.addAttribute("error", "Este socio ya es patrón. No se puede convertir de nuevo.");
             model.addAttribute("socio", socio);
@@ -45,6 +71,23 @@ public class ConvertirEnPatronController {
         return "convertirEnPatron";
     }
 
+    /**
+     * POST: Procesa la conversión de un socio en patrón.
+     *
+     * <p>Realiza las siguientes validaciones:
+     * <ul>
+     *     <li>Existencia del socio</li>
+     *     <li>Comprobación de que no sea ya patrón</li>
+     *     <li>Validación del formato de fecha del título</li>
+     *     <li>Verificación de que el título no esté caducado</li>
+     * </ul>
+     * Una vez superadas las validaciones, registra el nuevo patrón en la base de datos.</p>
+     *
+     * @param dni DNI del socio a convertir.
+     * @param expiracion Fecha de expiración del título de patrón.
+     * @param model Modelo para datos de vista.
+     * @return Vista con el resultado de la conversión.
+     */
     @PostMapping("/convertirEnPatron")
     public String convertir(
             @RequestParam("dni") String dni,
@@ -59,17 +102,17 @@ public class ConvertirEnPatronController {
             return "convertirEnPatron";
         }
 
-        // ⚠️ Si ya es patrón, abortar
+        // Validación: el socio ya es patrón
         if (patronRepository.existePatron(dni)) {
             model.addAttribute("error", "Este socio ya está registrado como patrón.");
             model.addAttribute("socio", socio);
             return "convertirEnPatron";
         }
 
-                // ------------------------------------------------------------------
-        // ⬇️ *** CORRECCIÓN IMPORTANTE ***
-        // Parseamos la fecha ANTES de validar el título
-        // ------------------------------------------------------------------
+        /* ------------------------------------------------------------
+           Validación de la fecha de expiración del título
+           (primero convertir, luego validar)
+        ------------------------------------------------------------ */
         LocalDate fechaExp;
         try {
             fechaExp = LocalDate.parse(expiracion);
@@ -79,21 +122,21 @@ public class ConvertirEnPatronController {
             return "convertirEnPatron";
         }
 
-        // Validación del título usando esTituloValido()
         if (!esTituloValido(fechaExp)) {
             model.addAttribute("tipoError", "expiracionTituloPatron");
             model.addAttribute("resultado", "La fecha de expiración del título es inválida o ya está caducada.");
             return "convertirEnPatron";
         }
-        // ------------------------------------------------------------------
 
+        /* ------------------------------------------------------------
+           Construcción del nuevo patrón a partir del socio
+        ------------------------------------------------------------ */
         Patron patron = new Patron(
                 socio.getNombre().strip(),
                 socio.getApellidos().strip(),
                 socio.getDni().strip(),
                 socio.getFechaNacimiento(),
                 fechaExp
-                
         );
 
         try {
@@ -108,6 +151,14 @@ public class ConvertirEnPatronController {
         return "resultadoConversionPatron";
     }
 
+    /**
+     * Valida la fecha de expiración del título de patrón.
+     *
+     * <p>El título es válido únicamente si la fecha es posterior a la fecha actual.</p>
+     *
+     * @param expiracionTituloPatron Fecha de expiración introducida.
+     * @return true si la fecha es válida y futura; false en caso contrario.
+     */
     private boolean esTituloValido(LocalDate expiracionTituloPatron) {
         if (expiracionTituloPatron == null) {
             return false;

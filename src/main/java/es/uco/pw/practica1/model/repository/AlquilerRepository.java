@@ -15,14 +15,13 @@ import es.uco.pw.practica1.model.domain.alquiler.Alquiler;
 /**
  * Repositorio encargado de gestionar las operaciones de acceso a datos relacionadas
  * con la entidad {@link Alquiler}. 
- * 
+ *
  * <p>Proporciona métodos para recuperar todos los alquileres y para insertar nuevos
  * registros en la base de datos. Utiliza {@link JdbcTemplate} para la comunicación
  * con la base de datos y las consultas se cargan desde un archivo de propiedades.</p>
- * 
+ *
  * <p>Extiende {@link AbstractRepository} para heredar la gestión común de consultas SQL
  * y la lógica de carga del fichero <code>sql.properties</code>.</p>
- * 
  */
 @Repository
 public class AlquilerRepository extends AbstractRepository {
@@ -45,7 +44,7 @@ public class AlquilerRepository extends AbstractRepository {
      * en el archivo de propiedades SQL. Cada fila del resultado se mapea a un objeto
      * {@link Alquiler} mediante un {@link RowMapper} interno.</p>
      *
-     * @return Una lista de objetos {@link Alquiler} o {@code null} si la consulta no existe.
+     * @return Lista de objetos {@link Alquiler} o {@code null} si la consulta no existe.
      * @throws RuntimeException Si ocurre un error al acceder a la base de datos.
      */
     public List<Alquiler> obtenerAlquileres() {
@@ -119,4 +118,5 @@ public class AlquilerRepository extends AbstractRepository {
             throw new RuntimeException("Error inserting rental", exception);
         }
     }
+
 }
