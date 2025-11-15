@@ -11,47 +11,32 @@ import org.springframework.web.bind.annotation.RequestParam;
 import es.uco.pw.practica1.model.domain.patron.Patron;
 import es.uco.pw.practica1.model.repository.PatronRepository;
 
-/**
- * Controlador para insertar nuevos patrones en el sistema.
- * Proporciona un formulario para registrar patrones y procesa el envío.
- */
 @Controller
 public class InsertarPatronController {
 
     private PatronRepository patronRepository;
 
-    /**
-     * Construye el controlador con el repositorio de patrones.
-     *
-     * @param repository Repositorio para acceder a patrones en la base de datos.
-     */
     public InsertarPatronController(PatronRepository repository) {
         this.patronRepository = repository;
         this.patronRepository.setSQLQueriesFileName("db/sql.properties");
     }
 
-    /**
-     * Muestra el formulario de inserción de un nuevo patrón.
-     *
-     * @return Nombre de la vista "insertarPatronView".
-     */
+    /* ============================================================
+       1️⃣ MOSTRAR FORMULARIO INICIAL
+       ============================================================ */
     @GetMapping("/insertarPatron")
-    public String mostrarFormularioInsertar() {
-        return "insertarPatronView"; // nombre del HTML en /templates/
+    public String mostrarFormularioInsertar(Model model) {
+
+        // Inicializamos variables para evitar que Thymeleaf falle
+        model.addAttribute("tipoError", null);
+        model.addAttribute("tipoExito", false);
+
+        return "insertarPatronView";
     }
 
-    /**
-     * Procesa el envío del formulario para registrar un nuevo patrón.
-     * Valida y parsea las fechas, crea el objeto Patrón y lo persiste.
-     *
-     * @param dni                    DNI del patrón.
-     * @param nombre                 Nombre del patrón.
-     * @param apellidos              Apellidos del patrón.
-     * @param fechaNacimiento        Fecha de nacimiento en formato ISO (yyyy-MM-dd).
-     * @param expiracionTituloPatron Fecha de expiración del título de patrón en formato ISO.
-     * @param model                  Modelo para pasar datos a la vista.
-     * @return Nombre de la vista con el resultado.
-     */
+    /* ============================================================
+       2️⃣ PROCESAR INSERCIÓN DE PATRÓN
+       ============================================================ */
     @PostMapping("/insertarPatron")
     public String insertarPatron(
         @RequestParam("dni") String dni,
@@ -61,83 +46,93 @@ public class InsertarPatronController {
         @RequestParam("expiracionTituloPatron") String expiracionTituloPatron,
         Model model
     ) {
-        // Normalizar entradas a mayúsculas y quitar espacios exteriores
+
+        // Normalizar datos
         if (dni != null) dni = dni.trim().toUpperCase();
         if (nombre != null) nombre = nombre.trim().toUpperCase();
         if (apellidos != null) apellidos = apellidos.trim().toUpperCase();
 
-        // Pasar los datos al modelo para la vista
+        // Pasamos datos a la vista (por si hay error)
         model.addAttribute("dni", dni);
         model.addAttribute("nombre", nombre);
         model.addAttribute("apellidos", apellidos);
         model.addAttribute("fechaNacimiento", fechaNacimiento);
         model.addAttribute("expiracionTituloPatron", expiracionTituloPatron);
 
-        // Validar DNI
+        /* ----------------------------------------------------------
+         🔍 VALIDACIÓN DE DNI
+         ---------------------------------------------------------- */
         if (dni == null || dni.isEmpty() || !esDniValido(dni)) {
-            model.addAttribute("resultado", "Error: El DNI no es válido.");
+            model.addAttribute("resultado", "El DNI no es válido.");
             model.addAttribute("tipoError", "dni");
             return "insertarPatronView";
         }
 
-        // Validar apellidos
-        if (apellidos == null) {
+        /* ----------------------------------------------------------
+         🔍 VALIDACIÓN DE APELLIDOS (mínimo 2)
+         ---------------------------------------------------------- */
+        if (apellidos == null || apellidos.trim().split("\\s+").length < 2) {
             model.addAttribute("resultado", "Debe introducir al menos dos apellidos.");
             model.addAttribute("tipoError", "otros");
             return "insertarPatronView";
         }
-        String[] apellidosTokens = apellidos.trim().split("\\s+");
-        if (apellidosTokens.length < 2) {
-            model.addAttribute("resultado", "Debe introducir al menos dos apellidos separados por un espacio.");
-            model.addAttribute("tipoError", "otros");
-            return "insertarPatronView";
-        }
 
-        // ------------------------------------------------------------------
-        // ⬇️ *** CORRECCIÓN IMPORTANTE ***
-        // Parseamos la fecha ANTES de validar el título
-        // ------------------------------------------------------------------
+        /* ----------------------------------------------------------
+         🔍 VALIDACIÓN FECHA EXPIRACIÓN DEL TÍTULO
+         ---------------------------------------------------------- */
         LocalDate fechaExp;
         try {
             fechaExp = LocalDate.parse(expiracionTituloPatron);
         } catch (Exception e) {
-            model.addAttribute("tipoError", "expiracionTituloPatron");
             model.addAttribute("resultado", "La fecha de expiración no tiene un formato válido.");
-            return "insertarPatronView";
-        }
-
-        // Validación del título usando esTituloValido()
-        if (!esTituloValido(fechaExp)) {
             model.addAttribute("tipoError", "expiracionTituloPatron");
-            model.addAttribute("resultado", "La fecha de expiración del título es inválida o ya está caducada.");
             return "insertarPatronView";
         }
-        // ------------------------------------------------------------------
 
+        // Título válido
+        if (!esTituloValido(fechaExp)) {
+            model.addAttribute("resultado", "La fecha del título es inválida o ya está caducada.");
+            model.addAttribute("tipoError", "expiracionTituloPatron");
+            return "insertarPatronView";
+        }
+
+        /* ----------------------------------------------------------
+         🔍 VALIDACIÓN FECHA DE NACIMIENTO
+         ---------------------------------------------------------- */
+        LocalDate fechaNac;
         try {
-            LocalDate fechaNac = LocalDate.parse(fechaNacimiento);
+            fechaNac = LocalDate.parse(fechaNacimiento);
+        } catch (Exception e) {
+            model.addAttribute("resultado", "La fecha de nacimiento no es válida.");
+            model.addAttribute("tipoError", "otros");
+            return "insertarPatronView";
+        }
 
-            // Validar edad
-            if (!esEdadValida(fechaNac)) {
-                model.addAttribute("resultado", "Error: El patrón debe ser mayor de 18 años y no haber nacido antes de 1940.");
-                model.addAttribute("tipoError", "otros");
+        if (!esEdadValida(fechaNac)) {
+            model.addAttribute("resultado", "El patrón debe tener más de 18 años y no haber nacido antes de 1940.");
+            model.addAttribute("tipoError", "otros");
+            return "insertarPatronView";
+        }
+
+        /* ----------------------------------------------------------
+         🔍 COMPROBAR SI YA EXISTE EL PATRÓN
+         ---------------------------------------------------------- */
+        try {
+            if (patronRepository.existePatron(dni)) {
+                model.addAttribute("resultado", "Error: el patrón con DNI " + dni + " ya existe.");
+                model.addAttribute("tipoError", "dni");
                 return "insertarPatronView";
             }
+        } catch (Exception e) {
+            model.addAttribute("resultado", "Error comprobando existencia del patrón: " + e.getMessage());
+            model.addAttribute("tipoError", "otros");
+            return "insertarPatronView";
+        }
 
-            // Comprobar si ya existe
-            try {
-                if (patronRepository.existePatron(dni)) {
-                    model.addAttribute("resultado", "Error: El patrón con DNI " + dni + " ya existe.");
-                    model.addAttribute("tipoError", "dni");
-                    return "insertarPatronView";
-                }
-            } catch (Exception e) {
-                model.addAttribute("resultado", "Error comprobando existencia del patrón: " + e.getMessage());
-                model.addAttribute("tipoError", "otros");
-                return "insertarPatronView";
-            }
-
-            // Crear objeto patrón
+        /* ----------------------------------------------------------
+         📝 CREAR PATRÓN Y GUARDARLO
+         ---------------------------------------------------------- */
+        try {
             Patron patron = new Patron(
                 nombre,
                 apellidos,
@@ -147,11 +142,12 @@ public class InsertarPatronController {
             );
 
             boolean exito = patronRepository.addPatron(patron);
+
             if (exito) {
                 model.addAttribute("resultado", "Patrón insertado correctamente");
                 model.addAttribute("tipoExito", true);
             } else {
-                model.addAttribute("resultado", "Error al insertar el patrón");
+                model.addAttribute("resultado", "Error al insertar el patrón.");
                 model.addAttribute("tipoError", "otros");
             }
 
@@ -163,41 +159,24 @@ public class InsertarPatronController {
         return "insertarPatronView";
     }
 
-    /**
-     * Comprueba si el DNI es válido.
-     */
+    /* ============================================================
+       MÉTODOS AUXILIARES
+       ============================================================ */
+
     private boolean esDniValido(String dni) {
-        if (!dni.matches("\\d{8}[A-Z]")) {
-            return false;
-        }
+        if (!dni.matches("\\d{8}[A-Z]")) return false;
         String letras = "TRWAGMYFPDXBNJZSQVHLCKE";
         int numero = Integer.parseInt(dni.substring(0, 8));
-        char letraEsperada = letras.charAt(numero % 23);
-        return dni.charAt(8) == letraEsperada;
+        return dni.charAt(8) == letras.charAt(numero % 23);
     }
 
-    /**
-     * Comprueba si la fecha de nacimiento corresponde a una persona mayor de 18 años
-     * y que no haya nacido antes de 1940.
-     */
     private boolean esEdadValida(LocalDate fechaNacimiento) {
-        if (fechaNacimiento == null) {
-            return false;
-        }
         boolean mayor18 = fechaNacimiento.plusYears(18).isBefore(LocalDate.now());
         boolean noAntes1940 = fechaNacimiento.getYear() >= 1940;
         return mayor18 && noAntes1940;
     }
 
-    /**
-     * Comprueba si la fecha de expiración del título es válida.
-     * Debe ser posterior a HOY.
-     */
     private boolean esTituloValido(LocalDate expiracionTituloPatron) {
-        if (expiracionTituloPatron == null) {
-            return false;
-        }
-        return expiracionTituloPatron.isAfter(LocalDate.now());
+        return expiracionTituloPatron != null && expiracionTituloPatron.isAfter(LocalDate.now());
     }
-
 }
