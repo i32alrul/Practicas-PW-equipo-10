@@ -12,21 +12,46 @@ import org.springframework.stereotype.Repository;
 
 import es.uco.pw.practica1.model.domain.reserva.Reserva;
 
+/**
+ * Repositorio encargado de gestionar la persistencia de reservas.
+ *
+ * Proporciona operaciones CRUD sobre la tabla de reservas:
+ * - Obtener todas las reservas.
+ * - Insertar una nueva reserva.
+ * - Actualizar una reserva existente.
+ * - Eliminar una reserva por ID.
+ */
 @Repository
 public class ReservaRepository extends AbstractRepository {
 
+    /**
+     * Constructor que inicializa la plantilla JDBC y el archivo de consultas SQL.
+     *
+     * @param jdbcTemplate JdbcTemplate para ejecutar consultas SQL.
+     */
     public ReservaRepository(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
         setSQLQueriesFileName("db/sql.properties");
     }
 
     /**
-     * Obtiene todas las reservas registradas.
+     * Obtiene la lista completa de reservas.
+     *
+     * Cada reserva incluye:
+     * - Fecha de reserva
+     * - Número de plazas
+     * - Propósito de la reserva
+     * - DNI del patrón
+     * - DNI del socio
+     * - Precio calculado
+     *
+     * @return Lista de reservas o null si la consulta no existe.
      */
     public List<Reserva> obtenerReservas() {
         try {
             String query = sqlQueries.getProperty("listar-reservas");
             if (query != null) {
+                // Mapear cada fila del resultado a un objeto Reserva
                 return jdbcTemplate.query(query, new RowMapper<Reserva>() {
                     @Override
                     public Reserva mapRow(ResultSet rs, int rowNum) throws SQLException {
@@ -40,8 +65,8 @@ public class ReservaRepository extends AbstractRepository {
                         reserva.setPlazas(rs.getInt("plazas"));
                         reserva.setProposito(rs.getString("proposito"));
                         reserva.setPatron(rs.getString("patron"));
-                        reserva.setDniSocio(rs.getString("dniSocio")); // ✅ ahora se muestra el socio
-                        reserva.setPrecio(rs.getDouble("precio"));     // ✅ también mostramos el precio
+                        reserva.setDniSocio(rs.getString("dniSocio")); // ✅ incluir socio
+                        reserva.setPrecio(rs.getDouble("precio"));     // ✅ incluir precio
                         return reserva;
                     }
                 });
@@ -57,13 +82,18 @@ public class ReservaRepository extends AbstractRepository {
 
     /**
      * Inserta una nueva reserva en la base de datos.
+     *
+     * Antes de guardar, calcula automáticamente el precio de la reserva.
+     *
+     * @param reserva Reserva a insertar.
+     * @return true si la inserción fue exitosa.
      */
     public boolean addReserva(Reserva reserva) {
         try {
             String query = sqlQueries.getProperty("insert-reserva");
 
             if (query != null) {
-                // Calcula el precio automáticamente antes de guardar
+                // 💰 Calcular precio antes de persistir
                 reserva.calcularPrecio();
 
                 int result = jdbcTemplate.update(query,
@@ -87,7 +117,10 @@ public class ReservaRepository extends AbstractRepository {
     }
 
     /**
-     * Actualiza una reserva existente.
+     * Actualiza una reserva existente en la base de datos.
+     *
+     * @param reserva Reserva con datos actualizados.
+     * @return true si la actualización fue exitosa.
      */
     public boolean actualizarReserva(Reserva reserva) {
         try {
@@ -113,7 +146,10 @@ public class ReservaRepository extends AbstractRepository {
     }
 
     /**
-     * Elimina una reserva por su ID.
+     * Elimina una reserva existente por su ID.
+     *
+     * @param id ID de la reserva a eliminar.
+     * @return true si la eliminación fue exitosa.
      */
     public boolean eliminarReserva(int id) {
         try {
@@ -130,5 +166,5 @@ public class ReservaRepository extends AbstractRepository {
             throw new RuntimeException("Error al eliminar reserva", e);
         }
     }
-    
+
 }
