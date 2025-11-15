@@ -14,27 +14,27 @@ import es.uco.pw.practica1.model.repository.EmbarcacionRepository;
 import es.uco.pw.practica1.model.repository.PatronRepository;
 
 /**
- * Controlador encargado de gestionar la asignación de un patrón a una embarcación.
- * 
- * Permite:
- * - Mostrar la lista de embarcaciones disponibles para seleccionar.
- * - Mostrar los patrones disponibles al seleccionar una embarcación.
- * - Procesar la asignación de un patrón a la embarcación, incluyendo validaciones.
+ * Controlador encargado de la asignación de un patrón a una embarcación.
+ *
+ * <p>Permite mostrar la lista de embarcaciones disponibles,
+ * seleccionar una embarcación y asignarle un patrón registrado en el sistema.
+ * Incluye validaciones de existencia y formato de datos antes de persistir
+ * la asignación en la base de datos.</p>
  */
 @Controller
 public class AsignarPatronEmbarcacionController {
 
-    // Repositorio para acceder y modificar embarcaciones
+    /** Repositorio para acceder y modificar información de embarcaciones. */
     private final EmbarcacionRepository embarcacionRepository;
 
-    // Repositorio para acceder a los patrones disponibles
+    /** Repositorio para consultar patrones disponibles. */
     private final PatronRepository patronRepository;
 
     /**
-     * Constructor que inicializa los repositorios y configura el archivo SQL de consultas.
+     * Constructor que inicializa los repositorios y configura el archivo de consultas SQL.
      *
-     * @param embarcacionRepository Repositorio de embarcaciones.
-     * @param patronRepository Repositorio de patrones.
+     * @param embarcacionRepository Repositorio para acceder a embarcaciones.
+     * @param patronRepository Repositorio para acceder a patrones.
      */
     public AsignarPatronEmbarcacionController(EmbarcacionRepository embarcacionRepository, PatronRepository patronRepository) {
         this.embarcacionRepository = embarcacionRepository;
@@ -45,97 +45,85 @@ public class AsignarPatronEmbarcacionController {
     }
 
     /**
-     * Muestra la vista con la lista de embarcaciones disponibles.
+     * GET: Muestra la vista con la lista de embarcaciones disponibles para asignación de patrón.
      *
      * @return ModelAndView con la vista "seleccionarEmbarcacionView" y la lista
-     * de embarcaciones bajo la clave "embarcaciones".
+     *         de embarcaciones bajo la clave "embarcaciones". Incluye mensaje
+     *         de error en caso de fallo en la consulta.
      */
     @GetMapping("/asignarPatronEmbarcacion")
     public ModelAndView mostrarEmbarcaciones() {
         ModelAndView modelAndView = new ModelAndView("seleccionarEmbarcacionView");
         try {
-            // Obtener todas las embarcaciones del repositorio
             List<Embarcacion> embarcaciones = embarcacionRepository.obtenerEmbarcaciones();
-            // Agregar la lista de embarcaciones al modelo
             modelAndView.addObject("embarcaciones", embarcaciones);
-            return modelAndView;
         } catch (Exception e) {
-            // Captura de errores al obtener las embarcaciones
             modelAndView.addObject("mensaje", "Error al cargar las embarcaciones: " + e.getMessage());
-            return modelAndView;
         }
+        return modelAndView;
     }
 
     /**
-     * Muestra los patrones disponibles y la embarcación seleccionada al recibir la matrícula.
+     * POST: Muestra los patrones disponibles para una embarcación seleccionada.
      *
-     * @param embarcacionMatricula Matrícula de la embarcación seleccionada.
-     * @return ModelAndView con la vista "asignarPatronEmbarcacionView" y los objetos
-     * necesarios: "embarcacionSeleccionada" y "patrones".
+     * <p>Recibe la matrícula de la embarcación seleccionada y devuelve la vista
+     * "asignarPatronEmbarcacionView" con la embarcación y la lista de patrones.</p>
+     *
+     * @param embarcacionMatricula Matrícula de la embarcación a asignar patrón.
+     * @return ModelAndView con la vista "asignarPatronEmbarcacionView", la
+     *         embarcación seleccionada y la lista de patrones. Incluye mensaje
+     *         de error si ocurre alguna excepción.
      */
     @PostMapping("/seleccionarEmbarcacion")
     public ModelAndView mostrarPatrones(@RequestParam("embarcacionMatricula") String embarcacionMatricula) {
         ModelAndView modelAndView = new ModelAndView("asignarPatronEmbarcacionView");
         try {
-            // Normalizar matrícula entrante a mayúsculas
             final String matriculaKey = embarcacionMatricula != null ? embarcacionMatricula.trim().toUpperCase() : null;
-
-            // Obtener todas las embarcaciones
             List<Embarcacion> embarcaciones = embarcacionRepository.obtenerEmbarcaciones();
-
-            // Buscar la embarcación seleccionada por matrícula
             Embarcacion embarcacionSeleccionada = embarcaciones.stream()
                     .filter(e -> e.getMatricula() != null && e.getMatricula().equals(matriculaKey))
                     .findFirst()
                     .orElse(null);
-
-            // Obtener todos los patrones disponibles
             List<Patron> patrones = patronRepository.obtenerPatrones();
-
-            // Agregar datos al modelo
             modelAndView.addObject("embarcacionSeleccionada", embarcacionSeleccionada);
             modelAndView.addObject("patrones", patrones);
-            return modelAndView;
-
         } catch (Exception e) {
-            // Captura de errores al cargar patrones
             modelAndView.addObject("mensaje", "Error al cargar los patrones: " + e.getMessage());
-            return modelAndView;
         }
+        return modelAndView;
     }
 
     /**
-     * Procesa la asignación de un patrón a una embarcación.
+     * POST: Procesa la asignación de un patrón a una embarcación.
+     *
+     * <p>Valida existencia de la embarcación y patrón, formato del DNI,
+     * y persiste la asignación en la base de datos.</p>
      *
      * @param embarcacionMatricula Matrícula de la embarcación a asignar.
-     * @param patronDni DNI del patrón a asignar.
-     * @return ModelAndView con la vista "resultadoAsignacionView" y claves:
-     * "mensaje" y "exito" (booleano).
+     * @param patronDni DNI del patrón a asignar (formato 8 números + letra).
+     * @return ModelAndView con la vista "resultadoAsignacionView" e incluye
+     *         claves "mensaje" y "exito" indicando si la operación fue exitosa.
      */
     @PostMapping("/procesarAsignacion")
     public ModelAndView procesarAsignacion(@RequestParam("embarcacionMatricula") String embarcacionMatricula,
                                            @RequestParam("patronDni") String patronDni) {
         ModelAndView modelAndView = new ModelAndView("resultadoAsignacionView");
         try {
-            // Normalizar datos a mayúsculas
             final String matriculaKey = embarcacionMatricula != null ? embarcacionMatricula.trim().toUpperCase() : null;
             final String patronDniKey = patronDni != null ? patronDni.trim().toUpperCase() : null;
 
-            // Validar formato del DNI (8 números + 1 letra)
             if (patronDniKey == null || !patronDniKey.matches("^[0-9]{8}[A-Z]$")) {
                 modelAndView.addObject("mensaje", "DNI de patrón inválido. Debe tener 8 números seguidos de una letra.");
                 modelAndView.addObject("exito", false);
                 return modelAndView;
             }
 
-            // Buscar embarcación por matrícula
             List<Embarcacion> embarcaciones = embarcacionRepository.obtenerEmbarcaciones();
             Embarcacion embarcacion = embarcaciones.stream()
                     .filter(e -> e.getMatricula() != null && e.getMatricula().equals(matriculaKey))
                     .findFirst()
                     .orElse(null);
 
-            // Buscar patrón por DNI
             List<Patron> patrones = patronRepository.obtenerPatrones();
             Patron patron = patrones.stream()
                     .filter(p -> p.getDni() != null && p.getDni().equals(patronDniKey))
@@ -143,9 +131,7 @@ public class AsignarPatronEmbarcacionController {
                     .orElse(null);
 
             if (embarcacion != null && patron != null) {
-                // Intentar asignación en la base de datos
                 boolean asignacionExitosa = embarcacionRepository.asignarPatron(matriculaKey, patronDniKey);
-
                 if (asignacionExitosa) {
                     modelAndView.addObject("mensaje", "Patrón " + patron.getNombre() + " " + patron.getApellidos() +
                             " (DNI: " + patronDniKey + ") asignado correctamente a la embarcación " +
@@ -156,18 +142,14 @@ public class AsignarPatronEmbarcacionController {
                     modelAndView.addObject("exito", false);
                 }
             } else {
-                // Error si no se encontró la embarcación o el patrón
                 modelAndView.addObject("mensaje", "Error: No se encontró la embarcación o el patrón especificado");
                 modelAndView.addObject("exito", false);
             }
 
-            return modelAndView;
-
         } catch (Exception e) {
-            // Captura de errores generales
             modelAndView.addObject("mensaje", "Error al asignar el patrón: " + e.getMessage());
             modelAndView.addObject("exito", false);
-            return modelAndView;
         }
+        return modelAndView;
     }
 }

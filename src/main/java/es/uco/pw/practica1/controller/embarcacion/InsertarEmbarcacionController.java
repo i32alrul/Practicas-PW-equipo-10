@@ -14,22 +14,41 @@ import es.uco.pw.practica1.model.domain.patron.Patron;
 import es.uco.pw.practica1.model.repository.EmbarcacionRepository;
 import es.uco.pw.practica1.model.repository.PatronRepository;
 
+/**
+ * Controlador encargado de gestionar la inserción de nuevas embarcaciones.
+ *
+ * <p>Permite mostrar el formulario de registro de embarcaciones,
+ * validar los datos ingresados (matrícula, patrón) y persistir la embarcación
+ * en la base de datos.</p>
+ */
 @Controller
 public class InsertarEmbarcacionController {
 
+    /** Repositorio para acceder y modificar embarcaciones. */
     private final EmbarcacionRepository embarcacionRepository;
+
+    /** Repositorio para consultar patrones existentes. */
     private final PatronRepository patronRepository;
 
+    /** Patrón de validación para matrículas tipo 1234ABC. */
+    private static final Pattern MATRICULA_PATTERN = Pattern.compile("^[0-9]{4}[A-Z]{3}$");
+
+    /**
+     * Constructor que inicializa los repositorios necesarios.
+     *
+     * @param embarcacionRepository Repositorio de embarcaciones.
+     * @param patronRepository Repositorio de patrones.
+     */
     public InsertarEmbarcacionController(EmbarcacionRepository embarcacionRepository, PatronRepository patronRepository) {
         this.embarcacionRepository = embarcacionRepository;
         this.patronRepository = patronRepository;
     }
 
-    // Patrón de validación para matrículas tipo 1234ABC
-    private static final Pattern MATRICULA_PATTERN = Pattern.compile("^[0-9]{4}[A-Z]{3}$");
-
-    /** 
-     * Muestra el formulario de registro de embarcaciones.
+    /**
+     * GET: Muestra el formulario de registro de embarcaciones.
+     *
+     * @return ModelAndView con la vista "insertarEmbarcacionView", un objeto
+     *         Embarcacion vacío y la lista de tipos de embarcación.
      */
     @GetMapping("/insertarEmbarcacion")
     public ModelAndView mostrarFormulario() {
@@ -40,14 +59,22 @@ public class InsertarEmbarcacionController {
     }
 
     /**
-     * Procesa el formulario de inserción de embarcaciones.
+     * POST: Procesa el formulario de inserción de embarcaciones.
+     *
+     * <p>Valida la matrícula, verifica la existencia del patrón y persiste
+     * la embarcación en la base de datos. Devuelve mensajes de éxito o error
+     * según corresponda.</p>
+     *
+     * @param embarcacion Objeto Embarcacion con los datos ingresados en el formulario.
+     * @return ModelAndView con la vista "resultadoInsertarEmbarcacionView" y
+     *         el mensaje de resultado de la operación.
      */
     @PostMapping("/insertarEmbarcacion")
     public ModelAndView insertarEmbarcacion(@ModelAttribute("embarcacion") Embarcacion embarcacion) {
 
         ModelAndView modelAndView = new ModelAndView("resultadoInsertarEmbarcacionView");
 
-        // Normalización de campos
+        // Normalizar los campos de texto (mayúsculas y sin espacios)
         if (embarcacion.getMatricula() != null)
             embarcacion.setMatricula(embarcacion.getMatricula().trim().toUpperCase());
         if (embarcacion.getNombre() != null)
@@ -65,7 +92,7 @@ public class InsertarEmbarcacionController {
             return errorView;
         }
 
-        // Comprobar si ya existe una embarcación con esa matrícula
+        // Verificar si la matrícula ya existe
         try {
             if (embarcacionRepository.obtenerEmbarcaciones().stream()
                     .anyMatch(e -> e.getMatricula().equalsIgnoreCase(matricula))) {
@@ -76,7 +103,7 @@ public class InsertarEmbarcacionController {
                 return errorView;
             }
         } catch (Exception ignored) {
-            // si hay error al consultar, se ignora para no interrumpir la inserción
+            // Ignorar errores de consulta para no interrumpir el flujo
         }
 
         // Validar existencia del patrón
@@ -91,7 +118,7 @@ public class InsertarEmbarcacionController {
             }
         }
 
-        // Intentar insertar la embarcación
+        // Intentar insertar la embarcación en la base de datos
         try {
             boolean success = embarcacionRepository.addEmbarcacion(embarcacion);
             if (success) {
