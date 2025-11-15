@@ -12,8 +12,13 @@ import es.uco.pw.practica1.model.domain.patron.Patron;
 import es.uco.pw.practica1.model.repository.PatronRepository;
 
 /**
- * Controlador para insertar nuevos patrones en el sistema.
- * Proporciona un formulario para registrar patrones y procesa el envío.
+ * Controlador encargado de la inserción directa de nuevos patrones en el sistema.
+ *
+ * <p>Proporciona tanto el formulario de registro como el procesamiento
+ * de los datos enviados por el usuario, realizando validaciones completas
+ * sobre el DNI, fechas relevantes y estructura del nombre. Si los datos son
+ * correctos, el patrón se almacena en la base de datos a través del
+ * {@link PatronRepository}.</p>
  */
 @Controller
 public class InsertarPatronController {
@@ -21,9 +26,12 @@ public class InsertarPatronController {
     private PatronRepository patronRepository;
 
     /**
-     * Construye el controlador con el repositorio de patrones.
+     * Constructor del controlador.
      *
-     * @param repository Repositorio para acceder a patrones en la base de datos.
+     * <p>Además de almacenar la referencia al repositorio, establece el archivo
+     * de propiedades SQL requerido por el repositorio para la ejecución de consultas.</p>
+     *
+     * @param repository Repositorio encargado de la gestión y persistencia de patrones.
      */
     public InsertarPatronController(PatronRepository repository) {
         this.patronRepository = repository;
@@ -31,26 +39,35 @@ public class InsertarPatronController {
     }
 
     /**
-     * Muestra el formulario de inserción de un nuevo patrón.
+     * GET: Muestra el formulario de inserción de un patrón.
      *
-     * @return Nombre de la vista "insertarPatronView".
+     * <p>Esta vista permite al usuario introducir los datos necesarios
+     * para el registro del nuevo patrón.</p>
+     *
+     * @return Nombre de la vista Thymeleaf "insertarPatronView".
      */
     @GetMapping("/insertarPatron")
     public String mostrarFormularioInsertar() {
-        return "insertarPatronView"; // nombre del HTML en /templates/
+        return "insertarPatronView";
     }
 
     /**
-     * Procesa el envío del formulario para registrar un nuevo patrón.
-     * Valida y parsea las fechas, crea el objeto Patrón y lo persiste.
+     * POST: Procesa el formulario de registro de un nuevo patrón.
      *
-     * @param dni                    DNI del patrón.
-     * @param nombre                 Nombre del patrón.
-     * @param apellidos              Apellidos del patrón.
-     * @param fechaNacimiento        Fecha de nacimiento en formato ISO (yyyy-MM-dd).
-     * @param expiracionTituloPatron Fecha de expiración del título de patrón en formato ISO.
-     * @param model                  Modelo para pasar datos a la vista.
-     * @return Nombre de la vista con el resultado.
+     * <p>Realiza una serie de validaciones: estructura del DNI, formato de fechas,
+     * validez del título del patrón, existencia previa del patrón en la base de datos
+     * y comprobación de edad.</p>
+     *
+     * <p>En caso de error, se devuelven mensajes específicos indicando la causa
+     * y se mantiene la vista del formulario con los datos introducidos por el usuario.</p>
+     *
+     * @param dni DNI del patrón.
+     * @param nombre Nombre del patrón.
+     * @param apellidos Apellidos (mínimo dos).
+     * @param fechaNacimiento Fecha de nacimiento (ISO).
+     * @param expiracionTituloPatron Fecha de caducidad del título (ISO).
+     * @param model Modelo para comunicar resultados a la vista.
+     * @return Vista "insertarPatronView" con el resultado del proceso.
      */
     @PostMapping("/insertarPatron")
     public String insertarPatron(
@@ -61,31 +78,34 @@ public class InsertarPatronController {
         @RequestParam("expiracionTituloPatron") String expiracionTituloPatron,
         Model model
     ) {
-        // Normalizar entradas a mayúsculas y quitar espacios exteriores
+
+        // Normalización de entradas: eliminar espacios sobrantes y pasar a mayúsculas
         if (dni != null) dni = dni.trim().toUpperCase();
         if (nombre != null) nombre = nombre.trim().toUpperCase();
         if (apellidos != null) apellidos = apellidos.trim().toUpperCase();
 
-        // Pasar los datos al modelo para la vista
+        // Se devuelven los datos al modelo para recargarlos en caso de error
         model.addAttribute("dni", dni);
         model.addAttribute("nombre", nombre);
         model.addAttribute("apellidos", apellidos);
         model.addAttribute("fechaNacimiento", fechaNacimiento);
         model.addAttribute("expiracionTituloPatron", expiracionTituloPatron);
 
-        // Validar DNI
+        // --- Validación del DNI ---
         if (dni == null || dni.isEmpty() || !esDniValido(dni)) {
             model.addAttribute("resultado", "Error: El DNI no es válido.");
             model.addAttribute("tipoError", "dni");
             return "insertarPatronView";
         }
 
-        // Validar apellidos
+        // --- Validación de apellidos ---
         if (apellidos == null) {
             model.addAttribute("resultado", "Debe introducir al menos dos apellidos.");
             model.addAttribute("tipoError", "otros");
             return "insertarPatronView";
         }
+
+        // Debe haber al menos dos apellidos separados por un espacio
         String[] apellidosTokens = apellidos.trim().split("\\s+");
         if (apellidosTokens.length < 2) {
             model.addAttribute("resultado", "Debe introducir al menos dos apellidos separados por un espacio.");
@@ -93,10 +113,9 @@ public class InsertarPatronController {
             return "insertarPatronView";
         }
 
-        // ------------------------------------------------------------------
-        // ⬇️ *** CORRECCIÓN IMPORTANTE ***
-        // Parseamos la fecha ANTES de validar el título
-        // ------------------------------------------------------------------
+        // ----------------------------------------------------------------------
+        // ⬇️ PARSEO DE LA FECHA DE EXPIRACIÓN DEL TÍTULO (previo a validación)
+        // ----------------------------------------------------------------------
         LocalDate fechaExp;
         try {
             fechaExp = LocalDate.parse(expiracionTituloPatron);
@@ -106,25 +125,26 @@ public class InsertarPatronController {
             return "insertarPatronView";
         }
 
-        // Validación del título usando esTituloValido()
+        // Validación de la fecha del título
         if (!esTituloValido(fechaExp)) {
             model.addAttribute("tipoError", "expiracionTituloPatron");
             model.addAttribute("resultado", "La fecha de expiración del título es inválida o ya está caducada.");
             return "insertarPatronView";
         }
-        // ------------------------------------------------------------------
 
         try {
+            // Parsear fecha de nacimiento
             LocalDate fechaNac = LocalDate.parse(fechaNacimiento);
 
-            // Validar edad
+            // Validación de edad (mayor de 18 y no nacido antes de 1940)
             if (!esEdadValida(fechaNac)) {
-                model.addAttribute("resultado", "Error: El patrón debe ser mayor de 18 años y no haber nacido antes de 1940.");
+                model.addAttribute("resultado",
+                        "Error: El patrón debe ser mayor de 18 años y no haber nacido antes de 1940.");
                 model.addAttribute("tipoError", "otros");
                 return "insertarPatronView";
             }
 
-            // Comprobar si ya existe
+            // Comprobar si el patrón ya existe
             try {
                 if (patronRepository.existePatron(dni)) {
                     model.addAttribute("resultado", "Error: El patrón con DNI " + dni + " ya existe.");
@@ -137,7 +157,7 @@ public class InsertarPatronController {
                 return "insertarPatronView";
             }
 
-            // Crear objeto patrón
+            // Construcción del objeto patrón
             Patron patron = new Patron(
                 nombre,
                 apellidos,
@@ -146,7 +166,9 @@ public class InsertarPatronController {
                 fechaExp
             );
 
+            // Inserción en el repositorio
             boolean exito = patronRepository.addPatron(patron);
+
             if (exito) {
                 model.addAttribute("resultado", "Patrón insertado correctamente");
                 model.addAttribute("tipoExito", true);
@@ -164,34 +186,46 @@ public class InsertarPatronController {
     }
 
     /**
-     * Comprueba si el DNI es válido.
+     * Valida si un DNI español tiene la estructura correcta y su letra coincide con el cálculo oficial.
+     *
+     * @param dni DNI a validar.
+     * @return true si el DNI es válido; false en caso contrario.
      */
     private boolean esDniValido(String dni) {
         if (!dni.matches("\\d{8}[A-Z]")) {
             return false;
         }
+
         String letras = "TRWAGMYFPDXBNJZSQVHLCKE";
         int numero = Integer.parseInt(dni.substring(0, 8));
         char letraEsperada = letras.charAt(numero % 23);
+
         return dni.charAt(8) == letraEsperada;
     }
 
     /**
-     * Comprueba si la fecha de nacimiento corresponde a una persona mayor de 18 años
-     * y que no haya nacido antes de 1940.
+     * Valida si la edad corresponde con los requisitos del club:
+     * mayor de 18 años y nacido a partir de 1940.
+     *
+     * @param fechaNacimiento Fecha de nacimiento del patrón.
+     * @return true si la edad es válida; false si no cumple requisitos.
      */
     private boolean esEdadValida(LocalDate fechaNacimiento) {
         if (fechaNacimiento == null) {
             return false;
         }
+
         boolean mayor18 = fechaNacimiento.plusYears(18).isBefore(LocalDate.now());
         boolean noAntes1940 = fechaNacimiento.getYear() >= 1940;
+
         return mayor18 && noAntes1940;
     }
 
     /**
-     * Comprueba si la fecha de expiración del título es válida.
-     * Debe ser posterior a HOY.
+     * Valida si la fecha de expiración del título de patrón es posterior a la fecha actual.
+     *
+     * @param expiracionTituloPatron Fecha de expiración.
+     * @return true si el título sigue vigente; false si ha caducado o es nulo.
      */
     private boolean esTituloValido(LocalDate expiracionTituloPatron) {
         if (expiracionTituloPatron == null) {

@@ -14,21 +14,48 @@ import es.uco.pw.practica1.model.domain.socio.Socio;
 import es.uco.pw.practica1.model.repository.InscripcionRepository;
 import es.uco.pw.practica1.model.repository.SocioRepository;
 
+/**
+ * Controlador encargado de gestionar la ampliación de inscripciones.
+ *
+ * <p>Permite buscar una inscripción existente, visualizar su información,
+ * añadir familiares vinculados y recalcular la cuota correspondiente.
+ * Incluye validaciones de DNI, control de inscripciones asignadas
+ * y actualización de datos persistentes en la base de datos.</p>
+ */
 @Controller
 public class AmpliarInscripcionController {
 
+    /** Repositorio que gestiona la lectura y modificación de inscripciones. */
     private final InscripcionRepository inscripcionRepository;
+
+    /** Repositorio encargado de gestionar socios y familiares registrados. */
     private final SocioRepository socioRepository;
 
+    /**
+     * Constructor que inicializa los repositorios utilizados por este controlador.
+     *
+     * @param inscripcionRepository Repositorio para acceder a inscripciones.
+     * @param socioRepository Repositorio para gestionar los socios registrados.
+     */
     public AmpliarInscripcionController(InscripcionRepository inscripcionRepository,
                                        SocioRepository socioRepository) {
         this.inscripcionRepository = inscripcionRepository;
         this.socioRepository = socioRepository;
     }
 
-    /* --------------------------------------------------------
-       1️⃣ FORMULARIO INICIAL
-    -------------------------------------------------------- */
+    /* ================================================================
+       1️⃣ FORMULARIO INICIAL – GET /ampliarInscripcion
+       Muestra el formulario inicial donde se solicita el ID de inscripción.
+    ================================================================ */
+    /**
+     * GET: Muestra la vista inicial para iniciar el proceso de ampliación.
+     *
+     * <p>Proporciona un formulario para introducir el ID de una inscripción
+     * existente con el fin de recuperarla y ampliarla posteriormente.</p>
+     *
+     * @return ModelAndView con la vista "ampliarInscripcionView"
+     *         y un mensaje informativo inicial.
+     */
     @GetMapping("/ampliarInscripcion")
     public ModelAndView mostrarFormularioInicial() {
         ModelAndView model = new ModelAndView("ampliarInscripcionView");
@@ -38,9 +65,19 @@ public class AmpliarInscripcionController {
         return model;
     }
 
-    /* --------------------------------------------------------
-       2️⃣ BUSCAR INSCRIPCIÓN POR ID (POST)
-    -------------------------------------------------------- */
+    /* ================================================================
+       2️⃣ BUSCAR INSCRIPCIÓN – POST /buscarInscripcion
+       Recupera una inscripción por ID introducido en el formulario.
+    ================================================================ */
+    /**
+     * POST: Busca una inscripción a partir del ID proporcionado.
+     *
+     * <p>Si la inscripción existe, muestra sus datos y permite proceder
+     * con la ampliación. De lo contrario, muestra un mensaje de error.</p>
+     *
+     * @param id Identificador numérico de la inscripción a buscar.
+     * @return ModelAndView con la inscripción encontrada o con el error correspondiente.
+     */
     @PostMapping("/buscarInscripcion")
     public ModelAndView buscarInscripcionPorId(@ModelAttribute("id") int id) {
         ModelAndView model = new ModelAndView("ampliarInscripcionView");
@@ -65,9 +102,19 @@ public class AmpliarInscripcionController {
         }
     }
 
-    /* --------------------------------------------------------
-       3️⃣ MOSTRAR FORMULARIO DE AMPLIACIÓN (GET /id)
-    -------------------------------------------------------- */
+    /* ================================================================
+       3️⃣ MOSTRAR FORMULARIO DE AMPLIACIÓN – GET /ampliarInscripcion/{id}
+       Permite acceder directamente al formulario con un ID predefinido.
+    ================================================================ */
+    /**
+     * GET: Muestra el formulario de ampliación para una inscripción concreta.
+     *
+     * <p>Permite acceder de forma directa mediante URL al proceso de ampliación,
+     * recuperando automáticamente la inscripción cuyo ID se indica.</p>
+     *
+     * @param id Identificador de la inscripción.
+     * @return ModelAndView con los datos de la inscripción o un mensaje de error.
+     */
     @GetMapping("/ampliarInscripcion/{id}")
     public ModelAndView mostrarFormulario(@PathVariable("id") int id) {
         ModelAndView model = new ModelAndView("ampliarInscripcionView");
@@ -97,9 +144,20 @@ public class AmpliarInscripcionController {
         }
     }
 
-    /* --------------------------------------------------------
-       4️⃣ AÑADIR UN FAMILIAR A LA INSCRIPCIÓN (POST /id)
-    -------------------------------------------------------- */
+    /* ================================================================
+       4️⃣ AÑADIR FAMILIAR – POST /ampliarInscripcion/{id}
+       Procesa la ampliación añadiendo un nuevo familiar a la inscripción.
+    ================================================================ */
+    /**
+     * POST: Añade un familiar a la inscripción correspondiente.
+     *
+     * <p>Incluye validación del DNI, control de inscripciones asignadas
+     * y actualización de la cuota tras modificar el número de miembros.</p>
+     *
+     * @param id ID de la inscripción a ampliar.
+     * @param nuevoFamiliar Datos del nuevo familiar introducido en el formulario.
+     * @return ModelAndView con el resultado de la operación (éxito o error).
+     */
     @PostMapping("/ampliarInscripcion/{id}")
     public ModelAndView addFamiliar(@PathVariable("id") int id,
                                     @ModelAttribute("nuevoFamiliar") Socio nuevoFamiliar) {
@@ -114,24 +172,24 @@ public class AmpliarInscripcionController {
                 return model;
             }
 
-            // Si era individual, pasa a familiar
+            // Si la inscripción era individual, se transforma automáticamente a familiar
             if (inscripcion.getTipo() == TipoInscripcion.INDIVIDUAL) {
                 inscripcion.setTipo(TipoInscripcion.FAMILIAR);
             }
 
-            /* VALIDACIÓN DNI */
+            /* Validación estricta del DNI */
             if (!esDniValido(nuevoFamiliar.getDni())) {
                 prepararVistaError(model, inscripcion, "❌ El DNI introducido no es válido.");
                 return model;
             }
 
-            /* COMPROBAR SI EL SOCIO YA EXISTE */
+            /* Verificar si el socio ya existe */
             Socio socioExistente = socioRepository.obtenerSocioPorDni(nuevoFamiliar.getDni());
             String mensajeAccion;
 
             if (socioExistente != null) {
 
-                // ⚠ NO PERMITIR QUE SE MUEVA A OTRA INSCRIPCIÓN
+                // Evitar mover un socio a otra inscripción
                 if (socioExistente.getIdInscripcion() != id) {
                     prepararVistaError(model, inscripcion,
                             "❌ Este socio ya pertenece a otra inscripción (ID "
@@ -141,21 +199,20 @@ public class AmpliarInscripcionController {
                 }
 
                 mensajeAccion = "Este socio ya pertenecía a esta inscripción.";
+
             } else {
-                /* AÑADIR NUEVO FAMILIAR */
+                /* Registrar un nuevo familiar */
                 nuevoFamiliar.setIdInscripcion(id);
                 socioRepository.addSocio(nuevoFamiliar);
                 mensajeAccion = "Familiar añadido correctamente.";
             }
 
-            /* ACTUALIZAR FAMILIARES Y CUOTA */
+            /* Actualizar listado de familiares y recalcular cuota */
             inscripcion.setFamiliares(socioRepository.getSociosByInscripcionId(id));
             inscripcion.recalcularCuota();
             inscripcionRepository.updateInscripcion(inscripcion);
 
-            /* ENVIAR A LA VISTA */
             prepararVistaCorrecta(model, inscripcion, mensajeAccion);
-
             return model;
 
         } catch (Exception e) {
@@ -164,10 +221,13 @@ public class AmpliarInscripcionController {
         }
     }
 
-    /* --------------------------------------------------------
-       MÉTODOS AUXILIARES
-    -------------------------------------------------------- */
+    /* ================================================================
+       MÉTODOS AUXILIARES PARA GENERAR RESPUESTAS CONSISTENTES
+    ================================================================ */
 
+    /**
+     * Prepara la vista en caso de error, preservando la información de la inscripción.
+     */
     private void prepararVistaError(ModelAndView model, Inscripcion inscripcion, String mensaje) {
         model.addObject("inscripcion", inscripcion);
         model.addObject("nuevoFamiliar", new Socio());
@@ -176,6 +236,9 @@ public class AmpliarInscripcionController {
         model.addObject("mensaje", mensaje);
     }
 
+    /**
+     * Prepara la vista para un resultado correcto, mostrando mensaje y cuota actualizada.
+     */
     private void prepararVistaCorrecta(ModelAndView model, Inscripcion inscripcion, String mensajeAccion) {
         model.addObject("inscripcion", inscripcion);
         model.addObject("nuevoFamiliar", new Socio());
@@ -185,9 +248,16 @@ public class AmpliarInscripcionController {
                 mensajeAccion + String.format(" Cuota actualizada a: %.1f €", inscripcion.getCuota()));
     }
 
-    /* --------------------------------------------------------
+    /* ================================================================
        5️⃣ VALIDADOR DE DNI
-    -------------------------------------------------------- */
+    ================================================================ */
+    /**
+     * Valida que el DNI tenga 8 números seguidos de una letra y que la letra sea correcta
+     * según el algoritmo oficial.
+     *
+     * @param dni DNI proporcionado.
+     * @return true si el formato y letra son válidos, false en caso contrario.
+     */
     private boolean esDniValido(String dni) {
         if (dni == null || !dni.matches("\\d{8}[A-Z]"))
             return false;
